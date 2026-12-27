@@ -6,9 +6,9 @@ Last updated: 2026-12-27
 
 - Specification: v1.0
 - Current phase: Phase 1 — Data and Scaffold
-- Last completed step: Step 25
-- Current step: Step 26 — Documentation consolidation
-- Last verified synchronized checkpoint: `617b876`
+- Last completed step: Step 27
+- Current step: Step 28 — Integration milestone documentation
+- Last verified synchronized checkpoint: 9b26e4b
 - Phase 1 acceptance: Not satisfied
 
 ## Development Environment
@@ -41,7 +41,7 @@ Last updated: 2026-12-27
 
 ### Shared Data Contracts
 
-File: `shared/schemas.py`
+File: shared/schemas.py
 
 - SensorType
 - SarSceneMeta
@@ -52,7 +52,7 @@ File: `shared/schemas.py`
 
 ### Configuration Management
 
-File: `shared/config.py`
+File: shared/config.py
 
 - SensorProfile
 - SensorRegistry
@@ -64,12 +64,12 @@ File: `shared/config.py`
 
 Configuration files:
 
-- `configs/sensor_profiles.yaml`
-- `configs/thresholds.yaml`
+- configs/sensor_profiles.yaml
+- configs/thresholds.yaml
 
 ### Raster Ingestion and Tiling
 
-File: `sar_core/tiler.py`
+File: sar_core/tiler.py
 
 - RasterTile
 - axis_offsets()
@@ -89,7 +89,7 @@ Implemented capabilities:
 
 ### Raster Normalization
 
-File: `sar_core/normalization.py`
+File: sar_core/normalization.py
 
 - InputUnits
 - normalize_raster()
@@ -125,9 +125,9 @@ Numerical conversion does not constitute sensor-specific radiometric calibration
 
 Completed: 2026-12-27
 
-Validation report: `docs/DATASET_VALIDATION.md`
+Validation report: docs/DATASET_VALIDATION.md
 
-An external optical GeoTIFF was acquired from the public Rasterio test dataset to independently verify general raster readability, metadata inspection and masked pixel access.
+An external optical GeoTIFF was acquired from the public Rasterio test dataset.
 
 | Parameter | Observed value |
 |---|---|
@@ -153,7 +153,7 @@ An external optical GeoTIFF was acquired from the public Rasterio test dataset t
 
 SHA-256:
 
-`d7cbe932c7ed74a627706a9e9df99f706df3e5abc7d45a49e9d00677a6b09eb4`
+    d7cbe932c7ed74a627706a9e9df99f706df3e5abc7d45a49e9d00677a6b09eb4
 
 Verified:
 
@@ -167,9 +167,36 @@ Verified:
 - Raw dataset Git exclusion.
 - Regression suite stability.
 
-This optical sample is not a SAR product. It does not establish sensor compatibility, radiometric correctness or scientific detection performance.
+## External Raster Integration Testing
 
-The project tiler has not yet been independently exercised against this external sample.
+Completed: 2026-12-27
+
+Test module: tests/test_external_raster.py
+
+Git checkpoint: 9b26e4b
+
+| Integration test | Result |
+|---|---|
+| Dataset properties | Passed |
+| Single-window reading | Passed |
+| Multi-band preservation | Passed |
+| Pixel consistency | Passed |
+| NoData preservation | Passed |
+| Spatial metadata preservation | Passed |
+
+Independent integration result:
+
+    6 passed in 0.65s
+
+The existing generic raster reader was successfully exercised against the external optical dataset.
+
+No production code or dependency changes were required.
+
+The external fixture remains excluded from Git. Integration tests are configured to skip when the fixture is unavailable.
+
+The missing-fixture behavior has not been independently tested.
+
+External multi-window integration remains unverified.
 
 ## Verification Results
 
@@ -181,19 +208,25 @@ Verification date: 2026-12-27
 | test_config.py | 20 | 0 |
 | test_tiler.py | 8 | 0 |
 | test_normalization.py | 12 | 0 |
-| Total | 63 | 0 |
+| test_external_raster.py | 6 | 0 |
+| Total | 69 | 0 |
 
-Independent normalization testing: 12 passed in 0.55 seconds.
+### Verification History
 
-Regression testing after normalization: 63 passed in 0.86 seconds.
-
-Regression testing after external raster validation: 63 passed in 0.81 seconds.
+| Milestone | Result |
+|---|---|
+| Independent normalization | 12 passed in 0.55s |
+| Normalization regression | 63 passed in 0.86s |
+| Initial external raster validation | 63 passed in 0.81s |
+| Documentation consolidation | 63 passed in 0.76s |
+| Independent external integration | 6 passed in 0.65s |
+| Latest full regression | 69 passed in 0.94s |
 
 All recorded tests passed in the Windows Python 3.12.10 virtual environment.
 
 ## Original Phase 1 Acceptance Audit
 
-Reference: Section 9 of `docs/PROJECT_SPEC.md`, version 1.0.
+Reference: Section 9 of docs/PROJECT_SPEC.md, version 1.0.
 
 | Requirement | Status |
 |---|---|
@@ -212,7 +245,7 @@ Original requirements satisfied: 3 of 10.
 
 This count represents individually enumerated requirements, not development effort or overall project completion.
 
-Additional configuration, normalization and optical validation work is recorded separately and does not replace the original acceptance criteria.
+Additional configuration, normalization, optical validation and integration testing do not replace the original acceptance criteria.
 
 ## Phase Status
 
@@ -232,14 +265,19 @@ Additional configuration, normalization and optical validation work is recorded 
 | c4a670c | Windowed raster ingestion |
 | 46c025f | Raster ingestion documentation |
 | a10a9ad | Raster normalization implementation |
-| d5e9189 | Raster normalization milestone synchronization |
-| 617b876 | External raster validation and provenance documentation |
+| d5e9189 | Raster normalization synchronization |
+| 617b876 | External raster validation and provenance |
+| 3687c8d | Phase 1 status and handover consolidation |
+| 9b26e4b | External optical raster integration testing |
 
 ## Known Limitations
 
-- Raster ingestion unit tests use synthetic GeoTIFFs.
+- Original raster ingestion unit tests use synthetic GeoTIFFs.
 - Normalization tests use synthetic numerical arrays.
 - External validation uses an optical raster.
+- External integration covers a single window.
+- External multi-window integration remains unverified.
+- Missing-fixture skip behavior remains unverified.
 - Real SAR product metadata remains unverified.
 - Sensor-specific radiometric calibration is not implemented.
 - Source radiometric units must be verified.
@@ -261,14 +299,14 @@ No original requirement is considered satisfied by an unrelated substitute.
 
 ## Next Milestone
 
-- Synchronize project status and handover documentation.
-- Verify the existing regression baseline.
+- Synchronize the external integration milestone documentation.
+- Verify the 69-test regression baseline.
 - Preserve the original specification.
-- Review and obtain approval for any proposed scope revision before further development.
+- Obtain approval for subsequent development scope.
 
 ## Development Constraints
 
-- Preserve `docs/PROJECT_SPEC.md`.
+- Preserve docs/PROJECT_SPEC.md.
 - Do not silently modify the roadmap.
 - Implement one approved module at a time.
 - Test before committing.
