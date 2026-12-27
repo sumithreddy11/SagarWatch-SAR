@@ -163,3 +163,79 @@ def test_detection_serialization(detection_data):
     )
 
     assert restored == detection
+
+
+
+from shared.schemas import EvidenceTrace, ReviewStatus
+
+
+@pytest.fixture
+def evidence_data():
+    return {
+        "trace_id": "TRACE_001",
+        "detection_id": "DET_001",
+        "created_at": "2025-01-01T06:30:00Z",
+        "observations": [
+            "Synthetic image detection recorded"
+        ],
+        "limitations": [
+            "No real-world validation performed"
+        ],
+    }
+
+
+def test_valid_evidence_trace(evidence_data):
+    trace = EvidenceTrace(**evidence_data)
+
+    assert trace.trace_id == "TRACE_001"
+    assert trace.detection_id == "DET_001"
+    assert len(trace.observations) == 1
+
+
+def test_default_review_status(evidence_data):
+    trace = EvidenceTrace(**evidence_data)
+
+    assert trace.review_status == ReviewStatus.PENDING
+
+
+def test_invalid_review_status(evidence_data):
+    evidence_data["review_status"] = "unknown"
+
+    with pytest.raises(ValidationError):
+        EvidenceTrace(**evidence_data)
+
+
+def test_evidence_missing_timezone(evidence_data):
+    evidence_data["created_at"] = "2025-01-01T06:30:00"
+
+    with pytest.raises(ValidationError):
+        EvidenceTrace(**evidence_data)
+
+
+def test_independent_default_lists(evidence_data):
+    del evidence_data["observations"]
+
+    trace_a = EvidenceTrace(**evidence_data)
+    trace_b = EvidenceTrace(**evidence_data)
+
+    trace_a.observations.append("Test observation")
+
+    assert len(trace_a.observations) == 1
+    assert trace_b.observations == []
+
+
+def test_evidence_serialization(evidence_data):
+    trace = EvidenceTrace(**evidence_data)
+
+    restored = EvidenceTrace.model_validate_json(
+        trace.model_dump_json()
+    )
+
+    assert restored == trace
+
+
+def test_empty_trace_id(evidence_data):
+    evidence_data["trace_id"] = ""
+
+    with pytest.raises(ValidationError):
+        EvidenceTrace(**evidence_data)

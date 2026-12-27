@@ -91,3 +91,32 @@ class RawDetection(BaseModel):
         ge=0.0,
         le=1.0,
     )
+
+class ReviewStatus(str, Enum):
+    PENDING = "pending"
+    REVIEWED = "reviewed"
+    INCONCLUSIVE = "inconclusive"
+
+
+class EvidenceTrace(BaseModel):
+    """Auditable evidence record for offline research."""
+
+    model_config = ConfigDict(
+        extra="forbid",
+        allow_inf_nan=False,
+    )
+
+    trace_id: str = Field(min_length=1)
+    detection_id: str = Field(min_length=1)
+
+    created_at: AwareDatetime
+
+    observations: list[str] = Field(
+        default_factory=list
+    )
+
+    limitations: list[str] = Field(
+        default_factory=list
+    )
+
+    review_status: ReviewStatus = ReviewStatus.PENDING
