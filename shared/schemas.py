@@ -70,3 +70,24 @@ class BoundingBox(BaseModel):
     @property
     def area(self) -> float:
         return self.width * self.height
+
+
+class RawDetection(BaseModel):
+    """Generic detection record for offline image evaluation."""
+
+    model_config = ConfigDict(
+        extra="forbid",
+        allow_inf_nan=False,
+    )
+
+    detection_id: str = Field(min_length=1)
+    scene_id: str = Field(min_length=1)
+    method: str = Field(min_length=1)
+
+    bbox: BoundingBox
+
+    confidence: float | None = Field(
+        default=None,
+        ge=0.0,
+        le=1.0,
+    )

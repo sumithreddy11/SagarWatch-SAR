@@ -98,3 +98,68 @@ def test_negative_bounding_box_coordinate():
             x_max=300,
             y_max=200,
         )
+
+from shared.schemas import RawDetection
+
+
+@pytest.fixture
+def detection_data():
+    return {
+        "detection_id": "DET_001",
+        "scene_id": "TEST_SCENE_001",
+        "method": "test_detector",
+        "bbox": {
+            "x_min": 100,
+            "y_min": 50,
+            "x_max": 300,
+            "y_max": 200,
+        },
+        "confidence": 0.85,
+    }
+
+
+def test_valid_detection(detection_data):
+    detection = RawDetection(**detection_data)
+
+    assert detection.detection_id == "DET_001"
+    assert detection.confidence == 0.85
+
+
+def test_nested_bounding_box(detection_data):
+    detection = RawDetection(**detection_data)
+
+    assert isinstance(detection.bbox, BoundingBox)
+    assert detection.bbox.area == 30000
+
+
+@pytest.mark.parametrize("score", [-0.1, 1.1])
+def test_invalid_confidence(detection_data, score):
+    detection_data["confidence"] = score
+
+    with pytest.raises(ValidationError):
+        RawDetection(**detection_data)
+
+
+def test_invalid_nested_bbox(detection_data):
+    detection_data["bbox"]["x_max"] = 50
+
+    with pytest.raises(ValidationError):
+        RawDetection(**detection_data)
+
+
+def test_optional_confidence(detection_data):
+    del detection_data["confidence"]
+
+    detection = RawDetection(**detection_data)
+
+    assert detection.confidence is None
+
+
+def test_detection_serialization(detection_data):
+    detection = RawDetection(**detection_data)
+
+    restored = RawDetection.model_validate_json(
+        detection.model_dump_json()
+    )
+
+    assert restored == detection
