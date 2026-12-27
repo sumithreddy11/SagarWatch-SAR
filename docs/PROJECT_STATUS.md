@@ -44,3 +44,55 @@ Phase 1 — Data and Scaffold
 - Never commit credentials or large datasets.
 - Follow the original project specification.
 - Do not report unverified experimental results.
+
+
+
+## Milestone: Shared schemas and sensor configuration
+
+Status: Completed
+Date: 2026-12-27
+
+### Implemented components
+
+- SarSceneMeta
+- BoundingBox
+- RawDetection
+- EvidenceTrace
+- ReviewStatus
+- SensorProfile
+- SensorRegistry
+- YAML configuration loader
+
+### Verification results
+
+| Test module | Passed | Failed |
+|---|---:|---:|
+| test_schemas.py | 23 | 0 |
+| test_config.py | 10 | 0 |
+| Total | 33 | 0 |
+
+Full test execution time: 0.27 seconds.
+
+### Environment
+
+- Operating system: Windows
+- Python: 3.12.10
+- Virtual environment: .venv
+- Terminal: CMD
+- Testing framework: pytest 9.2.0
+- Git branch: main
+
+### Known limitations
+
+- Sensor metadata requires verification against actual products.
+- Configuration validation is structural.
+- Tests currently use synthetic records.
+- Cross-record referential integrity is not implemented.
+- No real-world detection accuracy has been established.
+
+### Next milestone
+
+- Review configuration requirements.
+- Define offline research configuration.
+- Validate configuration inputs.
+- Prepare raster ingestion tests.
