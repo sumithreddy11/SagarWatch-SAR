@@ -1,0 +1,32 @@
+
+# Numerical and scientific computing
+numpy
+scipy
+
+# SAR image processing
+scikit-image
+
+# Geospatial processing
+rasterio
+geopandas
+shapely
+pyproj
+
+# Data processing
+pandas
+
+# Data validation and configuration
+pydantic>=2,<3
+PyYAML
+python-dotenv
+
+# HTTP communication
+requests
+
+# Research and visualization
+matplotlib
+jupyter
+ipykernel
+
+# Automated testing
+pytest

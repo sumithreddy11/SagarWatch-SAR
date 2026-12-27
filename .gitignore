@@ -1,0 +1,43 @@
+
+# Virtual environments
+.venv/
+venv/
+
+# Python cache
+__pycache__/
+*.py[cod]
+.pytest_cache/
+
+# Large datasets
+data/raw/
+data/tiles/
+
+# Model weights
+*.pt
+*.pth
+*.onnx
+*.engine
+
+# Geospatial datasets
+*.tif
+*.tiff
+*.h5
+*.hdf5
+*.nc
+
+# Credentials
+.env
+.env.*
+!.env.example
+
+# Jupyter
+.ipynb_checkpoints/
+
+# IDE and operating system
+.vscode/
+Thumbs.db
+.DS_Store
+
+# Generated outputs
+outputs/
+logs/
