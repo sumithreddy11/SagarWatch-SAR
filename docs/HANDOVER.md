@@ -1,4 +1,3 @@
-
 # SagarWatch-SAR — Development Handover
 
 Last updated: 2026-12-27
@@ -49,6 +48,7 @@ The archived specification is retained for historical reference.
 | Rasterio | 1.5.2 |
 | GDAL | 3.12.2 |
 | NumPy | 2.5.5 |
+| Pydantic | 2.14.4 |
 | Git branch | main |
 | Git object format | SHA-1 |
 | Repository visibility | Private |
@@ -81,34 +81,15 @@ Remote repository:
 
 ## 5. Current Checkpoint
 
-Current phase:
+Phase 1 — Data and Foundation. Step 29 completed; Step 30 implementation completed, documentation synchronization pending.
 
-    Phase 1 — Data and Foundation
+Implementation commit: `d19701eedf6a45f713f82aee1b239a1d3856abd2`
 
-Last completed milestone:
+Message: `feat: add environmental raster schemas and robust nodata validation`
 
-    Step 28 — Integration milestone documentation
+Committed and pushed on 2026-12-27 at 22:08:38 IST. Local HEAD and origin/main matched and the working tree was clean. Four files changed, 1537 insertions and 10 deletions (443 production additions, 1094 test additions). Staged whitespace checks passed; legacy schema tests, configuration tests, shared/config.py and sensor profiles were unchanged.
 
-Current milestone:
-
-    Step 29 — Specification migration
-
-Last synchronized commit:
-
-    9e5964c
-
-Commit message:
-
-    docs: record external raster integration and updated regression baseline
-
-At this checkpoint:
-
-- Local and remote references matched.
-- Working tree was clean.
-- All 69 tests passed in 0.93 seconds.
-- External optical integration was verified.
-
-Current migration changes have not yet been committed.
+This document is prepared before the documentation commit. Its own commit hash must be obtained from Git after committing; do not invent it.
 
 ## 6. Specification Migration
 
@@ -144,8 +125,7 @@ Verified version marker:
 
 Git whitespace validation passed.
 
-The specification migration requires final documentation
-synchronization, regression testing and Git commit.
+Migration completed and pushed at `dd4a9c029aaa7ba157f927c979085a3bfc897ad9`; final regression: 69 passed in 0.86s. Original and staged archive Git blob IDs matched: `3f03fdc64b7e0cf8f87d37befeee50cd9acbac28`.
 
 ## 7. Recent Development History
 
@@ -159,8 +139,8 @@ synchronization, regression testing and Git commit.
 | 26 | Status and handover consolidation | Completed |
 | 27 | External optical integration tests | Completed |
 | 28 | Integration milestone documentation | Completed |
-| 29 | Civilian specification migration | In progress |
-| 30 | Civilian data contract review | Planned |
+| 29 | Civilian specification migration | Completed |
+| 30 | Civilian data contracts and NoData hardening | Implementation complete; documentation pending |
 
 Step 23 belongs to the archived specification.
 
@@ -171,16 +151,26 @@ as completed.
 
 ### shared/schemas.py
 
-Existing interfaces:
+### Environmental contracts (active v2.0)
 
-- SensorType
-- SarSceneMeta
-- BoundingBox
-- RawDetection
-- ReviewStatus
-- EvidenceTrace
+- `DatasetSensorType`: Sentinel-1, Sentinel-2, Landsat-8, Landsat-9, EOS-04, NISAR and Unknown.
+- `SensorModality`: sar, optical and unknown; known missions require their matching modality.
+- `DatasetProvenance`: provider, HTTP(S) source URL, timezone-aware download time, SHA-256, optional license/product/processing metadata and limitations.
+- `RasterBandMeta`: one-based band index, Rasterio-recognized dtype, optional NoData, name, units and description.
+- `RasterDatasetMeta`: identity, sensor/modality, optional timezone-aware observation time, path, CRS, six affine coefficients, positive dimensions, contiguous unique band indices and provenance.
 
-These interfaces require civilian compatibility review.
+Legacy `SensorType`, `SarSceneMeta`, `BoundingBox`, `RawDetection`, `ReviewStatus` and `EvidenceTrace` remain compatible. The original sensor enum is unchanged; detection-related records are retained only for legacy compatibility, not active development. Existing configuration and legacy tests were not modified.
+
+### NoData numerical policy
+
+- None represents undefined NoData; NaN is serialized as the string `NaN`.
+- Integer NoData must be integral and within exact NumPy integer bounds; NaN is rejected.
+- Floating NoData must be finite and within dtype bounds, or NaN. Nonzero values that convert to zero are rejected; ordinary rounding is permitted.
+- Python and tested NumPy numeric scalars are accepted; booleans and infinities are rejected.
+- Explicit complex NoData is unsupported; complex64/complex128 with None are accepted.
+- Exact Python integer JSON round trips were verified at signed/unsigned 64-bit boundaries. This does not establish JavaScript or GDAL driver precision.
+
+No new dependencies were introduced. SHA-256 validation checks digest syntax, not file contents. Dataset identity uniqueness and cross-record integrity remain registry responsibilities.
 
 ### shared/config.py
 
@@ -270,23 +260,36 @@ before use with new environmental datasets.
 | test_tiler.py | 8 | 0 |
 | test_normalization.py | 12 | 0 |
 | test_external_raster.py | 6 | 0 |
-| Total | 69 | 0 |
+| test_environmental_schemas.py | 103 | 0 |
+| test_nodata_compatibility.py | 48 | 0 |
+| test_nodata_edge_cases.py | 49 | 0 |
+| **Total** | **269** | **0** |
 
-Recorded results:
+### Verification history
 
-- Normalization unit tests: 12 passed in 0.55s.
-- Normalization regression: 63 passed in 0.86s.
-- External raster validation: 63 passed in 0.81s.
-- Documentation consolidation: 63 passed in 0.76s.
-- External integration: 6 passed in 0.65s.
-- Integration regression: 69 passed in 0.94s.
-- Step 28 regression: 69 passed in 0.93s.
-- Step 29 preliminary regression: 69 passed in 1.14s.
+| Milestone | Observed result |
+|---|---|
+| Normalization unit tests | 12 passed in 0.55s |
+| Normalization regression | 63 passed in 0.86s |
+| Initial external validation | 63 passed in 0.81s |
+| Documentation consolidation | 63 passed in 0.76s |
+| External integration | 6 passed in 0.65s |
+| Integration regression | 69 passed in 0.94s |
+| Step 28 regression | 69 passed in 0.93s |
+| Step 29 preliminary regression | 69 passed in 1.14s |
+| Step 29 final regression | 69 passed in 0.86s |
+| Initial environmental enum expansion | 1 legacy failure; corrected by separate enum |
+| Environmental schema tests | 103 passed in 0.92s |
+| Initial environmental regression | 172 passed in 1.13s |
+| NoData red phase | 23 failed, 25 passed in 0.73s (intentional defect reproduction) |
+| Existing regression during red phase | 172 passed in 1.47s |
+| NoData green phase | 48 passed in 0.94s |
+| Green regression | 220 passed in 1.10s |
+| Cleanup regression | 220 passed in 1.81s |
+| Advanced edge cases | 49 passed in 0.54s |
+| Final implementation regression | 269 passed in 2.06s |
 
-The Step 29 preliminary regression predates confirmation
-that the revised specification was saved.
-
-Final migration regression remains pending.
+200 tests were added during Step 30. All 23 reproduced NoData failures were resolved. Counts are not coverage measurements. Without the optional external fixture, the expected baseline is 263 passed, 6 skipped; this path remains unverified.
 
 ## 11. External Dataset Validation
 
@@ -356,11 +359,11 @@ All six tests passed.
 
 Expected result with the external fixture:
 
-    69 passed
+    269 passed
 
 Expected result without the external fixture:
 
-    63 passed, 6 skipped
+    263 passed, 6 skipped
 
 The missing-fixture path has not been independently verified.
 
@@ -370,25 +373,19 @@ Reference: PROJECT_SPEC.md v2.0, Section 9.
 
 | ID | Requirement | Status |
 |---|---|---|
-| P1-01 | Repository and environment | Prior evidence |
-| P1-02 | Civilian data contracts | Pending |
-| P1-03 | Configuration management | Prior evidence |
-| P1-04 | Raster ingestion and tiling | Prior evidence |
-| P1-05 | Numerical normalization | Prior evidence |
-| P1-06 | External optical integration | Prior evidence |
-| P1-07 | Provenance and Git exclusions | Prior evidence |
+| P1-01 | Repository and environment | Prior evidence verified |
+| P1-02 | Civilian data contracts | Implementation verified; documentation checkpoint pending |
+| P1-03 | Configuration management | Prior evidence verified |
+| P1-04 | Raster ingestion and tiling | Prior evidence verified |
+| P1-05 | Numerical normalization | Prior evidence verified |
+| P1-06 | External optical integration | Prior evidence verified |
+| P1-07 | Provenance and Git exclusions | Prior evidence verified |
 | P1-08 | Environmental dataset acquisition | Pending |
 | P1-09 | Environmental dataset validation | Pending |
 | P1-10 | Environmental raster visualization | Pending |
 | P1-11 | Final regression and synchronization | Pending |
 
-Six of eleven requirements have preliminary supporting
-evidence.
-
-Phase 1 remains incomplete.
-
-Do not confuse the revised acceptance requirements
-with those of the archived specification.
+Six of eleven criteria have prior supporting evidence; P1-02 implementation is verified. After this documentation is committed and synchronized, record seven of eleven (63.6%) as accepted for the current milestone. This is an equally weighted criterion count, not an effort estimate. Phase 1 remains incomplete; P1-11 is a separate final phase gate.
 
 ## 14. Revised Development Roadmap
 
@@ -426,11 +423,16 @@ Each phase requires documented acceptance verification.
 - c4a670c: Windowed raster ingestion.
 - b310fe3: Processing configuration validation.
 
-The specification migration commit remains pending.
+- dd4a9c0: Civilian specification migration.
+- d19701e: Environmental schemas and NoData validation.
 
 ## 16. Known Limitations
 
-- Civilian data contract review remains pending.
+- SHA-256 syntax validation is not actual file integrity verification.
+- Optical configuration integration and sensor profile scientific review remain pending.
+- GDAL driver-specific NoData storage and JavaScript integer precision remain unverified.
+- Explicit complex NoData is unsupported; ordinary floating-point rounding is permitted.
+- Metadata validation does not establish scientific suitability or exhaustive correctness.
 - Scientific environmental datasets are not acquired.
 - Real SAR product metadata remains unverified.
 - Sensor-specific calibration is not implemented.
@@ -477,7 +479,7 @@ Execute in Windows VS Code CMD:
 
 Expected regression baseline:
 
-    69 passed
+    269 passed
 
 Verify active specification:
 
@@ -516,34 +518,14 @@ Do not declare Phase 1 complete prematurely.
 
 ## 20. Immediate Next Action
 
-Complete Step 29:
+Close Step 30.
 
-- Save the migrated status and handover documents.
-- Verify Git changes.
-- Run final regression tests.
-- Stage the specification and archive.
-- Stage the updated status and handover.
-- Verify staged changes.
-- Commit and push the migration.
-- Confirm a clean synchronized working tree.
+Save both replacement documents, run the full regression suite, review the documentation diff, stage only these two files, verify staged whitespace, commit and push. Verify matching HEAD/origin/main and clean status. Then sign off P1-02.
 
 ## 21. Subsequent Milestone
 
-Step 30 — Civilian Data Contract Compatibility Review.
+### Proposed Step 31 — Environmental dataset preparation
 
-Relevant files:
-
-    shared/schemas.py
-    tests/test_schemas.py
-
-Review existing interfaces against specification v2.0.
-
-Identify reusable environmental data contracts and
-incompatible legacy interfaces.
-
-Prepare an implementation proposal before modifying code.
-
-No new dependencies are required for the documentation
-migration.
+Review configuration compatibility and select a suitable public civilian environmental dataset for an approved research objective. Verify product type, licensing, provenance and scientific suitability before acquisition. Obtain approval for the dataset and implementation plan before proceeding. Then acquire and validate metadata and actual file integrity, and prepare environmental visualization in subsequent approved milestones. Do not treat the optical software fixture as the scientific dataset.
 
 End of handover.
