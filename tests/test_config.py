@@ -110,3 +110,70 @@ def test_malformed_yaml(tmp_path):
 
     with pytest.raises(yaml.YAMLError):
         load_sensor_profiles(invalid_file)
+
+
+from shared.config import (
+    TilingConfig,
+    NormalizationConfig,
+    load_processing_config,
+)
+
+
+def test_load_processing_config():
+    path = PROJECT_ROOT / "configs" / "thresholds.yaml"
+
+    config = load_processing_config(path)
+
+    assert config.schema_version == "1.0"
+    assert config.tiling.tile_size_px == 800
+    assert config.tiling.overlap_px == 128
+    assert config.normalization.db_min == -25.0
+    assert config.normalization.db_max == 5.0
+
+
+def test_tile_stride():
+    config = TilingConfig(
+        tile_size_px=800,
+        overlap_px=128,
+    )
+
+    assert config.stride_px == 672
+
+
+def test_zero_overlap():
+    config = TilingConfig(
+        tile_size_px=800,
+        overlap_px=0,
+    )
+
+    assert config.stride_px == 800
+
+
+@pytest.mark.parametrize("size", [0, -800])
+def test_invalid_tile_size(size):
+    with pytest.raises(ValidationError):
+        TilingConfig(
+            tile_size_px=size,
+            overlap_px=0,
+        )
+
+
+@pytest.mark.parametrize("overlap", [-1, 800, 900])
+def test_invalid_overlap(overlap):
+    with pytest.raises(ValidationError):
+        TilingConfig(
+            tile_size_px=800,
+            overlap_px=overlap,
+        )
+
+
+@pytest.mark.parametrize(
+    "db_min, db_max",
+    [(5.0, -25.0), (5.0, 5.0)],
+)
+def test_invalid_normalization_range(db_min, db_max):
+    with pytest.raises(ValidationError):
+        NormalizationConfig(
+            db_min=db_min,
+            db_max=db_max,
+        )

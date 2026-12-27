@@ -1,0 +1,12 @@
+
+# SagarWatch-SAR processing configuration
+
+schema_version: "1.0"
+
+tiling:
+  tile_size_px: 800
+  overlap_px: 128
+
+normalization:
+  db_min: -25.0
+  db_max: 5.0
