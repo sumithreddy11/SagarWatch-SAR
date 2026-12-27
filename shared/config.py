@@ -8,19 +8,26 @@ from pydantic import model_validator
 import yaml
 from pydantic import BaseModel, ConfigDict, Field
 
-from shared.schemas import SensorType
+from shared.schemas import (
+    DATASET_SENSOR_MODALITIES,
+    DatasetSensorType,
+    SensorModality,
+    SensorType,
+)
 
 
 class SensorProfile(BaseModel):
-    """Validated sensor registry entry."""
+    """Validated sensor registry entry supporting SAR and optical missions."""
 
     model_config = ConfigDict(extra="forbid")
 
-    name: SensorType
+    name: SensorType | DatasetSensorType
 
     agency: str = Field(min_length=1)
 
-    radar_band: Literal["L", "S", "C", "X"]
+    modality: SensorModality = SensorModality.SAR
+
+    radar_band: Literal["L", "S", "C", "X"] | None = None
 
     product_types: list[str] = Field(
         default_factory=list
@@ -33,6 +40,48 @@ class SensorProfile(BaseModel):
     supported_polarizations: list[
         Literal["HH", "HV", "VH", "VV"]
     ] | None = None
+
+    spectral_bands: list[str] = Field(
+        default_factory=list
+    )
+
+    @model_validator(mode="after")
+    def validate_modality_compatibility(self):
+        """Ensure mission identity, modality, and sensor attributes agree."""
+
+        if isinstance(self.name, DatasetSensorType):
+            expected_modality = DATASET_SENSOR_MODALITIES.get(self.name)
+            if (
+                expected_modality is not None
+                and self.modality != expected_modality
+            ):
+                raise ValueError(
+                    f"Sensor {self.name.value} requires modality "
+                    f"{expected_modality.value}, got {self.modality.value}"
+                )
+
+        if self.modality == SensorModality.SAR:
+            if self.radar_band is None:
+                raise ValueError(
+                    "SAR sensor profiles must define radar_band"
+                )
+            if self.spectral_bands:
+                raise ValueError(
+                    "SAR sensor profiles must not define spectral_bands"
+                )
+
+        elif self.modality == SensorModality.OPTICAL:
+            if self.radar_band is not None:
+                raise ValueError(
+                    "Optical sensor profiles must not define radar_band"
+                )
+            if self.supported_polarizations is not None:
+                raise ValueError(
+                    "Optical sensor profiles must not define "
+                    "supported_polarizations"
+                )
+
+        return self
 
 
 class SensorRegistry(BaseModel):

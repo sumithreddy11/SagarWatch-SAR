@@ -13,8 +13,8 @@
 
 ## Requirement Completeness
 
-- [ ] No [NEEDS CLARIFICATION] markers remain (3 intentional markers awaiting user approval on dataset choice, coastal study area, and configuration scope)
-- [x] Requirements are testable and unambiguous (aside from the 3 explicit clarification items)
+- [x] No [NEEDS CLARIFICATION] markers remain (Q1-Q3 resolved on 2026-12-27: Sentinel-1 GRD SAR, compact coastal surface water extent subset, backward-compatible SAR+optical config extension)
+- [x] Requirements are testable and unambiguous
 - [x] Success criteria are measurable
 - [x] Success criteria are technology-agnostic
 - [x] All acceptance scenarios are defined
@@ -31,6 +31,5 @@
 
 ## Notes
 
-- 3 `[NEEDS CLARIFICATION]` markers remain intentionally because Constitution Principle I and `docs/HANDOVER.md` Section 22 require explicit user approval before dataset selection or material configuration changes.
-- Resolve Q1-Q3 with the user before proceeding to `/speckit-plan`.
-- Minor reference note: `FR-007` mentions `shared/config.py` only to identify the exact existing configuration module under review; remove/abstract if stricter tech-agnostic wording is preferred during planning.
+- All quality checks passed on 2026-12-27 after resolving Q1-Q3 (Option A defaults approved by user).
+- Ready for `/speckit-plan` and `/speckit-tasks`.

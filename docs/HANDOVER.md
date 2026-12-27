@@ -2,6 +2,22 @@
 
 Last updated: 2026-12-27
 
+## 0. Resume capsule — read this first
+
+- Active roadmap: `docs/PROJECT_SPEC.md` **v2.0**, civilian coastal environmental research. Version 1.0 is archival only.
+- Current phase: Phase 1 — Data and Foundation.
+- Completed checkpoints:
+  - `dd4a9c0`: Civilian v2.0 specification migration.
+  - `d19701e`: Environmental schemas and robust NoData validation.
+  - `5d8cad3`: Step 30 documentation synchronization (`main` and `origin/main`).
+  - `73d93f2`: Spec Kit 1.5.1 adoption and constitution v1.0.0 (`chore/spec-kit-adoption`).
+- Step 31 implementation (`specs/001-env-dataset-prep`, **uncommitted** on `chore/spec-kit-adoption`):
+  - Backward-compatible SAR + optical `SensorProfile` validation in `shared/config.py` + `configs/environmental_sensor_profiles.yaml` (legacy `configs/sensor_profiles.yaml` and `tests/test_config.py` untouched).
+  - Streaming SHA-256 verification module in `shared/integrity.py` closing the syntax-only checksum gap.
+  - Version-controlled manifest structure in `data/manifests/` (`README.md`, `rgb_byte_fixture.json` validated via `RasterDatasetMeta` and matching local SHA-256 `d7cbe932...`).
+- Latest verified regression: **287 passed in 3.19s** (`.venv\Scripts\python.exe -m pytest tests -q`, Windows Python 3.12.10).
+- Open requirement / next action: Review and commit Step 31 changes (and optionally merge `chore/spec-kit-adoption` into `main`), then acquire an actual public Sentinel-1 GRD SAR coastal surface water extent scene under `data/raw/environmental/` to satisfy `P1-08` and proceed to `P1-09` (metadata/integrity validation) and `P1-10` (visualization).
+
 ## 1. Project Identity
 
 Project: SagarWatch-SAR

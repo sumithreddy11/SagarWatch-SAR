@@ -4,7 +4,7 @@
 
 **Created**: 2026-12-27
 
-**Status**: Draft
+**Status**: Approved for Planning
 
 **Master Spec References**: `docs/PROJECT_SPEC.md` v2.0 — Phase 1 requirements `P1-03` (configuration compatibility), `P1-08` (environmental dataset acquisition), and preparation for `P1-09` (metadata and integrity validation); functional requirements `FR-01` (dataset registration), `FR-02` (raster ingestion), and `FR-03` (data quality validation).
 
@@ -75,9 +75,9 @@ As a geospatial researcher, I need a repeatable procedure to verify downloaded f
 - **FR-002**: Configuration definitions MUST be reviewed and, where approved, extended to represent civilian optical environmental sensors with explicit modality separation from SAR (`P1-03`).
 - **FR-003**: Processing defaults MUST clearly distinguish generic raster tiling parameters from sensor-specific normalization parameters so SAR decibel defaults are never silently applied to optical imagery (`P1-03`).
 - **FR-004**: Dataset selection documentation MUST specify at least one public civilian environmental satellite dataset covering: dataset identifier, provider, source URL, product type, processing level, spatial resolution, license, intended environmental objective, and known limitations (`P1-08`).
-- **FR-005**: The selected primary environmental dataset and coastal area of interest MUST be approved by the user before downloading raw imagery (`P1-08`): [NEEDS CLARIFICATION: Which primary civilian environmental dataset should Step 31 target first (e.g., Sentinel-1 GRD SAR, Sentinel-2 L2A optical, Landsat 8/9 L2 optical, or a specific public sample)?]
-- **FR-006**: The target environmental analysis focus and geographic scope for the initial scene MUST be confirmed before acquisition: [NEEDS CLARIFICATION: What initial coastal research objective and study region/approximate extent should the approved dataset cover (e.g., surface water extent in a specific coastal basin, estuary, or wetland)?]
-- **FR-007**: Configuration scope for Step 31 MUST be confirmed: [NEEDS CLARIFICATION: Should Step 31 extend sensor configuration to support optical sensors alongside SAR now, or only document the compatibility review and keep `shared/config.py` unchanged until the approved dataset modality is selected?]
+- **FR-005**: The primary environmental dataset for Step 31 MUST be a public, civilian-licensed Sentinel-1 GRD SAR product (or documented open-access coastal subset) recorded with full provenance and checksum verification before downstream use (`P1-08`).
+- **FR-006**: The initial coastal research objective MUST be surface water extent monitoring over a compact coastal estuary, lagoon, or wetland subset (preferring an open-access, credential-free source with bounded download size; e.g., Chilika Lagoon or Sundarbans subset, India, if openly accessible without storing credentials).
+- **FR-007**: Sensor configuration MUST be extended backward-compatibly to support both SAR and optical civilian environmental sensors with explicit modality separation while preserving all existing legacy SAR profile validations (`P1-03`).
 - **FR-008**: Raw downloaded datasets, credentials, and access tokens MUST remain excluded from version control; only manifests, checksums, acquisition documentation, and reproducible verification steps may be committed (`P1-07`, `P1-08`).
 - **FR-009**: Integrity verification MUST validate actual local file contents against recorded SHA-256 checksums and report missing or mismatched files clearly without fabricating results (`FR-01`, `FR-03`).
 - **FR-010**: Step 31 MUST NOT bundle Phase 2 environmental analysis, Phase 3 machine learning, Phase 4 multi-sensor comparison, or Phase 5 API/dashboard implementation.

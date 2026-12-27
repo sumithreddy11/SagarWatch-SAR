@@ -1,0 +1,84 @@
+# SagarWatch-SAR environmental sensor registry (v2.0)
+# Covers both SAR and optical civilian environmental missions.
+# Actual scene properties must be verified from source metadata.
+
+schema_version: "1.0"
+
+sensors:
+
+  sentinel_1:
+    name: "Sentinel-1"
+    agency: "ESA"
+    modality: "sar"
+    radar_band: "C"
+    product_types:
+      - "GRD"
+    supported_polarizations:
+      - "VV"
+      - "VH"
+      - "HH"
+      - "HV"
+
+  eos_04:
+    name: "EOS-04"
+    agency: "ISRO"
+    modality: "sar"
+    radar_band: "C"
+    product_modes:
+      - "MRS"
+      - "CRS"
+    supported_polarizations:
+      - "HH"
+      - "HV"
+
+  nisar:
+    name: "NISAR"
+    agency: "NASA-ISRO"
+    modality: "sar"
+    radar_band: "S"
+    product_types:
+      - "L2-GCOV"
+    supported_polarizations: null
+
+  sentinel_2:
+    name: "Sentinel-2"
+    agency: "ESA"
+    modality: "optical"
+    product_types:
+      - "L2A"
+      - "L1C"
+    spectral_bands:
+      - "B02"
+      - "B03"
+      - "B04"
+      - "B08"
+      - "B11"
+      - "B12"
+
+  landsat_8:
+    name: "Landsat-8"
+    agency: "USGS-NASA"
+    modality: "optical"
+    product_types:
+      - "L2SP"
+    spectral_bands:
+      - "SR_B2"
+      - "SR_B3"
+      - "SR_B4"
+      - "SR_B5"
+      - "SR_B6"
+      - "SR_B7"
+
+  landsat_9:
+    name: "Landsat-9"
+    agency: "USGS-NASA"
+    modality: "optical"
+    product_types:
+      - "L2SP"
+    spectral_bands:
+      - "SR_B2"
+      - "SR_B3"
+      - "SR_B4"
+      - "SR_B5"
+      - "SR_B6"
+      - "SR_B7"

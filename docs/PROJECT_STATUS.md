@@ -7,11 +7,11 @@ Last updated: 2026-12-27
 - Active specification: v2.0
 - Project category: Civilian environmental research
 - Current phase: Phase 1 — Data and Foundation
-- Last completed milestone: Step 29 — Specification migration
-- Current milestone: Step 30.11 — Documentation synchronization
-- Implementation checkpoint: d19701e
-- Phase 1 acceptance: Incomplete
-- Specification migration: Completed (dd4a9c0)
+- Last completed milestones: Step 29 (`dd4a9c0`), Step 30 (`d19701e` + `5d8cad3`), Spec Kit adoption & constitution v1.0.0 (`73d93f2`)
+- Current milestone: Step 31 — Environmental dataset preparation (config compatibility, streaming SHA-256 integrity, and manifest readiness verified; real Sentinel-1 GRD SAR scene acquisition still pending)
+- Current branch: `chore/spec-kit-adoption` (`main` / `origin/main` at `5d8cad3`)
+- Verified regression: **287 passed in 3.19s** (+18 tests over the 269 baseline)
+- Phase 1 acceptance: Incomplete (7/11 criteria accepted; `P1-08`–`P1-11` remain pending real dataset acquisition, validation, visualization, and final phase gate)
 
 Implementation commit: `d19701eedf6a45f713f82aee1b239a1d3856abd2`
 
