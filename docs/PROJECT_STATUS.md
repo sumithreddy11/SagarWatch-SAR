@@ -8,10 +8,12 @@ Last updated: 2026-12-27
 - Project category: Civilian environmental research
 - Current phase: Phase 1 — Data and Foundation
 - Last completed milestones: Step 29 (`dd4a9c0`), Step 30 (`d19701e` + `5d8cad3`), Spec Kit adoption & constitution v1.0.0 (`73d93f2`)
-- Current milestone: Full Phase 1–5 software platform implemented and verified end-to-end (real Sentinel-1 / Sentinel-2 scientific dataset validation remains pending for scientific phase exit gates)
+- Current milestone: Real Sentinel-2 L2A COG acquisition, registration, validation, visualization, and Phase 2/3 optical evaluation completed on `S2A_45QTB_20241227_0_L2A` (Chilika Lagoon, Odisha)
 - Current branch: `chore/spec-kit-adoption` (`main` / `origin/main` at `5d8cad3`)
-- Verified regression: **306 passed in 7.20s** (0 failed, 0 skipped; +37 tests over the 269 baseline)
-- Phase 1–5 software status: End-to-end runnable (`scripts/run_pipeline.py`), zero new dependencies; scientific phase exit gates remain open until evaluated on real public satellite datasets under `data/raw/environmental/`
+- Verified regression: **308 passed in 9.41s** (0 failed, 0 skipped; includes 2 new Sentinel-2 integration tests)
+- Phase 1 acceptance: **11/11 criteria verified (`P1-01`–`P1-11`)** with real AWS Open Data Sentinel-2 L2A imagery (`B02`, `B03`, `B04`, `B08`, `SCL`), SHA-256 verification, and generated quicklook/NDWI visualizations
+- Phase 2–3 real-data baseline: `water_area_km2=279.3497`, `ndwi_vs_scl_iou=0.9887`, `ndwi_vs_scl_f1=0.9943`, `ndwi_vs_scl_kappa=0.983` on 2048×2048 Chilika Lagoon subset (`EPSG:32645`)
+- Remaining open scope: Multi-date / multi-sensor real-data comparison (Phase 4) requires a second acquisition date or Sentinel-1 SAR scene
 
 Implementation commit: `d19701eedf6a45f713f82aee1b239a1d3856abd2`
 

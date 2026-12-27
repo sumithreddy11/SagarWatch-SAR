@@ -15,17 +15,13 @@ Last updated: 2026-12-27
   - Backward-compatible SAR + optical `SensorProfile` validation in `shared/config.py` + `configs/environmental_sensor_profiles.yaml` (legacy `configs/sensor_profiles.yaml` and `tests/test_config.py` untouched).
   - Streaming SHA-256 verification module in `shared/integrity.py` closing the syntax-only checksum gap.
   - Version-controlled manifest structure in `data/manifests/` (`README.md`, `rgb_byte_fixture.json` validated via `RasterDatasetMeta` and matching local SHA-256 `d7cbe932...`).
-- Latest verified regression: **306 passed in 7.20s** (`.venv\Scripts\python.exe -m pytest tests -q`, Windows Python 3.12.10, 0 failures, 0 new dependencies).
-- Full Phase 1–5 software modules implemented & verified:
-  - Phase 1: `shared/config.py`, `shared/integrity.py`, `shared/registry.py`, `environmental_analysis/visualization.py`
-  - Phase 2: `environmental_analysis/water.py`, `vegetation.py`, `land_cover.py`, `evaluation/metrics.py`, `evaluation/benchmark.py`
-  - Phase 3: `models/segmentation.py` (spatial-block split, valid-pixel normalized features, deterministic logistic segmenter with JSON export/reload)
-  - Phase 4: `environmental_analysis/change.py` (spatial compatibility validator + temporal water change + agreement metrics)
-  - Phase 5: `api/store.py`, `api/service.py`, `api/reporting.py`, `scripts/run_pipeline.py`, `Dockerfile`, `.github/workflows/ci.yml`
-- End-to-end software verification outputs (gitignored under `outputs/pipeline/`):
-  - `sar-software-verification_report.html` / `.md` (deterministic synthetic coastal SAR pair — NOT real satellite accuracy)
-  - `rgb-fixture-check_report.html` / `.md` (local `RGB.byte.tif` fixture SHA-256 verified + quicklook PNG)
-- Scientific honesty / open work: Real public Sentinel-1 GRD / Sentinel-2 L2A scenes under `data/raw/environmental/` have NOT been downloaded in this sandboxed environment. Scientific phase exit gates (`P1-08`–`P1-11` and Phase 2–4 real-data benchmarks) remain pending real imagery evaluation.
+- Latest verified regression: **308 passed in 9.41s** (`.venv\Scripts\python.exe -m pytest tests -q`, Windows Python 3.12.10, 0 failures).
+- Real public environmental dataset acquired & verified (`P1-08`–`P1-11` satisfied):
+  - Source: AWS Open Data Sentinel-2 L2A COGs via Element 84 Earth Search STAC (`https://earth-search.aws.element84.com/v1`), item `S2A_45QTB_20241227_0_L2A` (Chilika Lagoon, Odisha, `2024-12-27T05:03:22.911000Z`, `0.009715%` cloud cover, `EPSG:32645`).
+  - Bands stored under `data/raw/environmental/S2A_45QTB_20241227_0_L2A/` (gitignored): `B02.tif`, `B03.tif`, `B04.tif`, `B08.tif`, `SCL.tif`; all 5 SHA-256 checksums verified and registered in `data/manifests/registry.json` (`scripts/acquire_sentinel2_stac.py`).
+  - Real-data analysis (`scripts/analyze_sentinel2_scene.py`, 2048×2048 Chilika Lagoon shoreline window): `water_area_km2=279.3497`, `ndwi_vs_scl_iou=0.9887`, `ndwi_vs_scl_f1=0.9943`, `ndwi_vs_scl_kappa=0.983`, `elapsed_seconds=0.3968`, `peak_python_memory_mb=203.92`.
+  - Reports & quicklooks generated under `outputs/pipeline/`: `sentinel2-chilika-l2a_report.html` / `.md`, `S2A_45QTB_20241227_0_L2A_rgb_quicklook.png`, `S2A_45QTB_20241227_0_L2A_ndwi_water.png`.
+- Remaining open work: Acquire a second Sentinel-2 date or Sentinel-1 GRD SAR scene to execute Phase 4 real-data multi-temporal / multi-sensor change analysis.
 
 ## 1. Project Identity
 
