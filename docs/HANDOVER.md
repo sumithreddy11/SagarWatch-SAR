@@ -1,33 +1,49 @@
-
 # SagarWatch-SAR — Development Handover
 
 Last updated: 2026-12-27
 
-## Source of Truth
+## 1. Source of Truth
 
-docs/PROJECT_SPEC.md — Original engineering blueprint v1.0.
+`docs/PROJECT_SPEC.md` — Original engineering blueprint v1.0.
 
-Follow the original project specification.
-Do not introduce unrelated features or frameworks.
-Do not modify the project roadmap without approval.
+The original specification remains unchanged.
 
-## Development Environment
+Do not introduce unrelated features, silently replace acceptance requirements or modify the project roadmap without explicit approval.
 
-- OS: Windows
-- IDE: Visual Studio Code
-- Terminal: Command Prompt (CMD)
-- Python: 3.12.10
-- Virtual environment: .venv
-- pytest: 9.2.0
-- Repository: C:\Users\sumit\Projects\sagarwatch-sar
-- Git branch: main
-- Git object format: SHA-1
-- Repository visibility: Private
-- GitHub: https://github.com/sumithreddy11/sagarwatch-sar
+Supporting documentation:
 
-## Development Rules
+- `docs/PROJECT_STATUS.md`
+- `docs/DATASET_VALIDATION.md`
+- `docs/HANDOVER.md`
 
-- Implement one module at a time.
+## 2. Development Environment
+
+| Component | Value |
+|---|---|
+| OS | Windows |
+| IDE | Visual Studio Code |
+| Terminal | Command Prompt (CMD) |
+| Python | 3.12.10 |
+| Virtual environment | .venv |
+| pytest | 9.2.0 |
+| Rasterio | 1.5.2 |
+| GDAL | 3.12.2 |
+| NumPy | 2.5.5 |
+| Git branch | main |
+| Git object format | SHA-1 |
+| Repository visibility | Private |
+
+Local repository:
+
+`C:\Users\sumit\Projects\sagarwatch-sar`
+
+Remote repository:
+
+https://github.com/sumithreddy11/sagarwatch-sar
+
+## 3. Development Rules
+
+- Implement one approved module at a time.
 - Explain technical concepts and internal working.
 - Provide complete replacement files when updating code.
 - Avoid unnecessary partial code replacements.
@@ -37,19 +53,49 @@ Do not modify the project roadmap without approval.
 - Maintain project status and handover documentation.
 - Never fabricate research or performance results.
 - Never commit credentials or large datasets.
-- Use Google Colab for future GPU training.
+- Use CMD-compatible commands.
+- Obtain approval before changing project scope.
 
-## Current Phase
+## 4. Current Checkpoint
 
-Phase 1 — Data and Scaffold
+Current phase: Phase 1 — Data and Scaffold.
 
-Completed Step 21:
-Raster normalization implementation and verification.
+Last completed step: Step 25.
 
-Step 22:
-Documentation and Git synchronization.
+Current step: Step 26 — Documentation consolidation.
 
-## Implemented Components
+Last verified synchronized Git checkpoint:
+
+`617b876`
+
+Commit message:
+
+`docs: record external raster validation and dataset provenance`
+
+At this checkpoint:
+
+- Local and remote Git references matched.
+- Working tree was clean.
+- 63 regression tests had passed.
+- External optical raster validation was documented.
+- Original Phase 1 acceptance remained incomplete.
+
+The documentation consolidation commit must be verified after Step 26.
+
+## 5. Recent Development History
+
+| Step | Milestone | Status |
+|---|---|---|
+| 21 | Raster normalization implementation and verification | Completed |
+| 22 | Normalization documentation and Git synchronization | Completed |
+| 23 | Original classical baseline review | Unresolved |
+| 24 | External optical raster acquisition and inspection | Completed |
+| 25 | Dataset validation documentation and Git synchronization | Completed |
+| 26 | Project status and handover consolidation | In progress |
+
+Step 23 was not implemented. Subsequent optical validation does not satisfy the original classical baseline requirement.
+
+## 6. Implemented Components
 
 ### shared/schemas.py
 
@@ -117,8 +163,9 @@ Implementation decisions:
 - Negative linear intensity is masked.
 - Output values are rounded using numpy.rint.
 - Masked output pixels retain their mask.
+- Sensor-specific radiometric calibration is not performed.
 
-## Processing Configuration
+## 7. Processing Configuration
 
 | Parameter | Value |
 |---|---|
@@ -130,7 +177,7 @@ Implementation decisions:
 | Normalized output type | uint8 |
 | Normalized output range | 0–255 |
 
-## Verified Tests
+## 8. Verified Tests
 
 | Module | Passed | Failed |
 |---|---:|---:|
@@ -140,9 +187,11 @@ Implementation decisions:
 | test_normalization.py | 12 | 0 |
 | Total | 63 | 0 |
 
-Independent normalization tests: 12 passed in 0.55 seconds.
+Recorded execution results:
 
-Full regression suite: 63 passed in 0.86 seconds.
+- Independent normalization tests: 12 passed in 0.55 seconds.
+- Full regression after normalization: 63 passed in 0.86 seconds.
+- Full regression after external raster validation: 63 passed in 0.81 seconds.
 
 Verification environment:
 
@@ -152,76 +201,151 @@ Verification environment:
 - .venv
 - VS Code CMD
 
-## Git Checkpoints
+## 9. External Dataset Validation
 
-- 46c025f: Raster ingestion milestone documentation.
-- b310fe3: Processing configuration validation.
-- 7b053f6: Generated manifest exclusions.
-- 188ae2b: Initial handover.
-- f18f1c9: Milestone documentation.
-- 9266c15: Sensor configuration.
-- a7419e6: Shared data contracts.
-- b5477a4: Raw detection schema.
-- e3d18bf: Bounding box schema.
-- d5283be: Initial scaffold.
+Dataset: RGB.byte.tif
 
-The normalization commit identifier must be verified
-using git log after Step 22 synchronization.
+Source:
 
-## Known Limitations
+https://raw.githubusercontent.com/rasterio/rasterio/main/tests/data/RGB.byte.tif
+
+Local path:
+
+`data/raw/validation/RGB.byte.tif`
+
+Validation report:
+
+`docs/DATASET_VALIDATION.md`
+
+Observed properties:
+
+| Property | Value |
+|---|---|
+| File size | 1,745,956 bytes |
+| Format | GeoTIFF |
+| Dimensions | 791 × 718 |
+| Bands | 3 |
+| Data type | uint8 |
+| CRS | EPSG:32618 |
+| NoData | 0 |
+| Valid band-pixel values | 1,148,458 |
+| Masked band-pixel values | 555,356 |
+
+SHA-256:
+
+`d7cbe932c7ed74a627706a9e9df99f706df3e5abc7d45a49e9d00677a6b09eb4`
+
+Raw raster data is excluded from Git.
+
+The validation report contains provenance, metadata, pixel statistics, reproduction commands and limitations.
+
+The sample is optical imagery, not SAR imagery.
+
+It verifies generic raster readability and metadata inspection only. It does not establish SAR calibration, sensor transfer, detection accuracy or operational performance.
+
+## 10. Verified Git Checkpoints
+
+- `617b876`: External raster validation and dataset provenance.
+- `d5e9189`: Normalization milestone synchronization.
+- `a10a9ad`: Raster normalization implementation.
+- `46c025f`: Raster ingestion milestone documentation.
+- `c4a670c`: Windowed raster ingestion with spatial metadata preservation.
+- `b310fe3`: Raster tiling and normalization configuration validation.
+
+Earlier history remains available through git log.
+
+## 11. Original Phase 1 Acceptance
+
+Reference: Section 9 of the original specification.
+
+| Requirement | Status |
+|---|---|
+| Repository setup | Completed |
+| Shared data contracts | Completed |
+| Raster tiler | Completed |
+| Classical baseline | Pending |
+| Bhoonidhi access | Unverified |
+| GFW token activation | Unverified |
+| EOS-04 scenes | Pending |
+| LS-SSDD dataset | Pending |
+| EOS-04 metadata inspection | Pending |
+| Coastal quick-look validation | Pending |
+
+Three of ten individually enumerated original requirements are satisfied.
+
+Additional software engineering milestones do not replace outstanding acceptance requirements.
+
+Phase 1 must not be marked complete.
+
+## 12. Known Limitations
 
 - Raster ingestion tests use synthetic GeoTIFFs.
-- Raster normalization tests use synthetic arrays.
+- Normalization tests use synthetic arrays.
+- External optical validation is not SAR validation.
+- Project tiler integration with the external sample remains unverified.
 - Sensor-specific radiometric calibration is not implemented.
-- Source radiometric units must be verified before
-  converting real satellite pixel values to decibels.
+- Source radiometric units must be verified.
 - Actual peak memory consumption has not been benchmarked.
 - Edge tiles are not padded.
+- Cross-record referential integrity is not implemented.
 - EvidenceTrace remains a generic research schema.
 - Scientific detection performance has not been evaluated.
 
-## Phase 1 Remaining Deliverables
+## 13. Current Assisted Development Scope
 
-- Classical baseline implementation.
-- Research dataset acquisition.
-- External data access verification.
-- Real satellite product metadata inspection.
-- Dataset validation.
-- Phase 1 acceptance gate.
+The original specification is preserved as a historical and engineering reference.
 
-## Next Implementation Step
+Current assisted development covers general-purpose software engineering, civilian raster analysis, testing, documentation and reproducibility.
 
-Complete Step 22:
+Military target detection, operational surveillance, tracking and tactical alerting implementation remain outside the current assisted development scope.
 
-- Review staged changes.
-- Commit the verified raster normalization implementation.
-- Push the milestone to GitHub.
-- Verify the latest Git commit and clean working tree.
+Any proposed civilian research specification requires explicit user approval.
 
-After synchronization, review the remaining Phase 1
-requirements against docs/PROJECT_SPEC.md.
+Do not silently substitute a different project or claim that original acceptance requirements have been met.
 
-## Resume Commands
+## 14. Resume Commands
 
 Run inside VS Code CMD:
 
+    cd /d C:\Users\sumit\Projects\sagarwatch-sar
     .venv\Scripts\activate.bat
+    chcp 65001
     git status
     git log --oneline -5
+    python --version
     python -m pytest tests -v
 
 Expected regression baseline: 63 passing tests.
 
-## Resume Instructions
+Optional external raster integrity verification:
 
-Before further implementation:
+    certutil -hashfile data\raw\validation\RGB.byte.tif SHA256
+
+Compare the resulting checksum with Section 9 of this document.
+
+## 15. Resume Instructions
+
+Before further development:
 
 1. Read docs/PROJECT_SPEC.md.
 2. Read docs/PROJECT_STATUS.md.
 3. Read docs/HANDOVER.md.
-4. Verify the latest Git checkpoint.
-5. Verify the regression baseline.
-6. Continue from the next incomplete roadmap milestone.
+4. Read docs/DATASET_VALIDATION.md.
+5. Verify the latest Git checkpoint.
+6. Verify the regression baseline.
+7. Confirm the approved development scope.
+8. Continue only with an approved, incomplete milestone.
 
-Do not claim Phase 1 is complete until its acceptance
-requirements have been verified.
+Do not repeat completed dataset downloads unnecessarily.
+
+Do not invent results, commit identifiers, access credentials or scientific metrics.
+
+Do not claim Phase 1 is complete.
+
+## 16. Next Action
+
+Complete Step 26 documentation synchronization.
+
+Verify the documentation changes and regression baseline, commit the documentation milestone, push it to GitHub and confirm a clean working tree.
+
+No Python implementation changes are required for Step 26.
