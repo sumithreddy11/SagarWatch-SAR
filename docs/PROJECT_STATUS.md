@@ -8,10 +8,10 @@ Last updated: 2026-12-27
 - Project category: Civilian environmental research
 - Current phase: Phase 1 — Data and Foundation
 - Last completed milestones: Step 29 (`dd4a9c0`), Step 30 (`d19701e` + `5d8cad3`), Spec Kit adoption & constitution v1.0.0 (`73d93f2`)
-- Current milestone: Step 31 — Environmental dataset preparation (config compatibility, streaming SHA-256 integrity, and manifest readiness verified; real Sentinel-1 GRD SAR scene acquisition still pending)
+- Current milestone: Full Phase 1–5 software platform implemented and verified end-to-end (real Sentinel-1 / Sentinel-2 scientific dataset validation remains pending for scientific phase exit gates)
 - Current branch: `chore/spec-kit-adoption` (`main` / `origin/main` at `5d8cad3`)
-- Verified regression: **287 passed in 3.19s** (+18 tests over the 269 baseline)
-- Phase 1 acceptance: Incomplete (7/11 criteria accepted; `P1-08`–`P1-11` remain pending real dataset acquisition, validation, visualization, and final phase gate)
+- Verified regression: **306 passed in 7.20s** (0 failed, 0 skipped; +37 tests over the 269 baseline)
+- Phase 1–5 software status: End-to-end runnable (`scripts/run_pipeline.py`), zero new dependencies; scientific phase exit gates remain open until evaluated on real public satellite datasets under `data/raw/environmental/`
 
 Implementation commit: `d19701eedf6a45f713f82aee1b239a1d3856abd2`
 

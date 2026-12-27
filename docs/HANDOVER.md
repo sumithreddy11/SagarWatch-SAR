@@ -15,8 +15,17 @@ Last updated: 2026-12-27
   - Backward-compatible SAR + optical `SensorProfile` validation in `shared/config.py` + `configs/environmental_sensor_profiles.yaml` (legacy `configs/sensor_profiles.yaml` and `tests/test_config.py` untouched).
   - Streaming SHA-256 verification module in `shared/integrity.py` closing the syntax-only checksum gap.
   - Version-controlled manifest structure in `data/manifests/` (`README.md`, `rgb_byte_fixture.json` validated via `RasterDatasetMeta` and matching local SHA-256 `d7cbe932...`).
-- Latest verified regression: **287 passed in 3.19s** (`.venv\Scripts\python.exe -m pytest tests -q`, Windows Python 3.12.10).
-- Open requirement / next action: Review and commit Step 31 changes (and optionally merge `chore/spec-kit-adoption` into `main`), then acquire an actual public Sentinel-1 GRD SAR coastal surface water extent scene under `data/raw/environmental/` to satisfy `P1-08` and proceed to `P1-09` (metadata/integrity validation) and `P1-10` (visualization).
+- Latest verified regression: **306 passed in 7.20s** (`.venv\Scripts\python.exe -m pytest tests -q`, Windows Python 3.12.10, 0 failures, 0 new dependencies).
+- Full Phase 1–5 software modules implemented & verified:
+  - Phase 1: `shared/config.py`, `shared/integrity.py`, `shared/registry.py`, `environmental_analysis/visualization.py`
+  - Phase 2: `environmental_analysis/water.py`, `vegetation.py`, `land_cover.py`, `evaluation/metrics.py`, `evaluation/benchmark.py`
+  - Phase 3: `models/segmentation.py` (spatial-block split, valid-pixel normalized features, deterministic logistic segmenter with JSON export/reload)
+  - Phase 4: `environmental_analysis/change.py` (spatial compatibility validator + temporal water change + agreement metrics)
+  - Phase 5: `api/store.py`, `api/service.py`, `api/reporting.py`, `scripts/run_pipeline.py`, `Dockerfile`, `.github/workflows/ci.yml`
+- End-to-end software verification outputs (gitignored under `outputs/pipeline/`):
+  - `sar-software-verification_report.html` / `.md` (deterministic synthetic coastal SAR pair — NOT real satellite accuracy)
+  - `rgb-fixture-check_report.html` / `.md` (local `RGB.byte.tif` fixture SHA-256 verified + quicklook PNG)
+- Scientific honesty / open work: Real public Sentinel-1 GRD / Sentinel-2 L2A scenes under `data/raw/environmental/` have NOT been downloaded in this sandboxed environment. Scientific phase exit gates (`P1-08`–`P1-11` and Phase 2–4 real-data benchmarks) remain pending real imagery evaluation.
 
 ## 1. Project Identity
 
