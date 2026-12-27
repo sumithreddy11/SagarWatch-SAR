@@ -18,6 +18,7 @@ from evaluation.benchmark import measure_call
 from evaluation.metrics import evaluate_binary_mask
 from models.segmentation import LogisticWaterSegmenter, build_spatial_block_split
 from sar_core.tiler import iter_raster_tiles
+from shared.config import TilingConfig
 from shared.registry import DatasetRegistryStore
 
 
@@ -29,8 +30,8 @@ def analyze_sentinel2_scene(
     *,
     registry_path: Path = Path("data/manifests/registry.json"),
     output_dir: Path = Path("outputs/pipeline"),
-    window_col_off: int = 2000,
-    window_row_off: int = 3500,
+    window_col_off: int = 7168,
+    window_row_off: int = 6144,
     window_size: int = 2048,
 ) -> Path:
     """Verify integrity, run windowed ingestion, NDWI/NDVI/land-cover, and SCL evaluation."""
@@ -57,7 +58,10 @@ def analyze_sentinel2_scene(
 
     # Verify windowed tiler compatibility on real 10 m Sentinel-2 band (first tile)
     first_tile = next(
-        iter_raster_tiles(b03_meta.source_path, tile_size_px=800, overlap_px=128)
+        iter_raster_tiles(
+            b03_meta.source_path,
+            TilingConfig(tile_size_px=800, overlap_px=128),
+        )
     )
 
     win_10m = Window(window_col_off, window_row_off, window_size, window_size)

@@ -5,6 +5,7 @@ from pathlib import Path
 import pytest
 
 from sar_core.tiler import iter_raster_tiles
+from shared.config import TilingConfig
 from shared.registry import DatasetRegistryStore
 
 
@@ -29,8 +30,7 @@ def test_sentinel2_windowed_tiling_first_tile():
     tile = next(
         iter_raster_tiles(
             SCENE_DIR / "B03.tif",
-            tile_size_px=800,
-            overlap_px=128,
+            TilingConfig(tile_size_px=800, overlap_px=128),
         )
     )
     assert tile.data.shape == (1, 800, 800)
