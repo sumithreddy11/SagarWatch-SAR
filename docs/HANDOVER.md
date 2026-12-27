@@ -1,28 +1,48 @@
+
 # SagarWatch-SAR — Development Handover
 
 Last updated: 2026-12-27
 
-## 1. Source of Truth
+## 1. Project Identity
 
-docs/PROJECT_SPEC.md — Original engineering blueprint v1.0.
+Project: SagarWatch-SAR
 
-The original specification remains unchanged.
+Active specification: v2.0
 
-Do not introduce unrelated features, silently replace acceptance requirements or modify the project roadmap without explicit approval.
+Research category: Civilian geospatial research
+
+Objective:
+
+Multi-sensor satellite imagery analysis for coastal
+environmental monitoring.
+
+## 2. Source of Truth
+
+Active engineering specification:
+
+    docs/PROJECT_SPEC.md
+
+Historical specification:
+
+    docs/archive/PROJECT_SPEC_v1.0.md
 
 Supporting documentation:
 
 - docs/PROJECT_STATUS.md
-- docs/DATASET_VALIDATION.md
 - docs/HANDOVER.md
+- docs/DATASET_VALIDATION.md
 
-## 2. Development Environment
+All future implementation must follow specification v2.0.
+
+The archived specification is retained for historical reference.
+
+## 3. Development Environment
 
 | Component | Value |
 |---|---|
-| OS | Windows |
+| Operating system | Windows |
 | IDE | Visual Studio Code |
-| Terminal | Command Prompt (CMD) |
+| Terminal | CMD |
 | Python | 3.12.10 |
 | Virtual environment | .venv |
 | pytest | 9.2.0 |
@@ -39,70 +59,119 @@ Local repository:
 
 Remote repository:
 
-https://github.com/sumithreddy11/sagarwatch-sar
+    https://github.com/sumithreddy11/sagarwatch-sar
 
-## 3. Development Rules
+## 4. Development Rules
 
+- Work phase by phase.
 - Implement one approved module at a time.
-- Explain technical concepts and internal working.
-- Provide complete replacement files when updating code.
-- Avoid unnecessary partial code replacements.
-- Test independently before running regression tests.
-- Commit only verified implementations.
-- Push verified milestones to GitHub.
-- Maintain project status and handover documentation.
-- Never fabricate research or performance results.
+- Explain implementation concepts and internal working.
+- Provide complete replacement files.
+- Avoid unnecessary partial patches.
+- Use Windows CMD-compatible commands.
+- Test modules independently.
+- Run regression tests.
+- Review changes before committing.
+- Push verified milestones.
+- Maintain status and handover documentation.
+- Preserve dataset provenance.
+- Never fabricate scientific or engineering results.
 - Never commit credentials or large datasets.
-- Use CMD-compatible commands.
-- Obtain approval before changing project scope.
+- Obtain approval before modifying the roadmap.
 
-## 4. Current Checkpoint
+## 5. Current Checkpoint
 
-Current phase: Phase 1 — Data and Scaffold.
+Current phase:
 
-Last completed step: Step 27.
+    Phase 1 — Data and Foundation
 
-Current step: Step 28 — Integration milestone documentation.
+Last completed milestone:
 
-Last verified synchronized Git checkpoint:
+    Step 28 — Integration milestone documentation
 
-    9b26e4b
+Current milestone:
+
+    Step 29 — Specification migration
+
+Last synchronized commit:
+
+    9e5964c
 
 Commit message:
 
-    test: verify external optical raster ingestion and metadata preservation
+    docs: record external raster integration and updated regression baseline
 
 At this checkpoint:
 
-- Local and remote Git references matched.
+- Local and remote references matched.
 - Working tree was clean.
-- Git whitespace validation passed.
-- Six external integration tests passed.
-- All 69 regression tests passed.
-- No production code changes were required.
-- No additional dependencies were installed.
-- Original Phase 1 acceptance remained incomplete.
+- All 69 tests passed in 0.93 seconds.
+- External optical integration was verified.
 
-The documentation commit must be verified after Step 28.
+Current migration changes have not yet been committed.
 
-## 5. Recent Development History
+## 6. Specification Migration
+
+The user approved migration to a civilian environmental
+research scope.
+
+The original specification was copied to:
+
+    docs/archive/PROJECT_SPEC_v1.0.md
+
+Archive verification results:
+
+| Property | Result |
+|---|---|
+| Archive bytes | 19816 |
+| Original Git bytes | 19547 |
+| Archive CRLF count | 269 |
+| Git CRLF count | 0 |
+| Normalized comparison | True |
+
+The original archive was also verified against the
+original working file before replacement.
+
+Git core.autocrlf is true.
+
+No Git line-ending configuration changes were made.
+
+The active specification was replaced with v2.0.
+
+Verified version marker:
+
+    10:| Specification version | 2.0 |
+
+Git whitespace validation passed.
+
+The specification migration requires final documentation
+synchronization, regression testing and Git commit.
+
+## 7. Recent Development History
 
 | Step | Milestone | Status |
 |---|---|---|
-| 21 | Raster normalization implementation and verification | Completed |
-| 22 | Normalization documentation and Git synchronization | Completed |
-| 23 | Original classical baseline review | Unresolved |
-| 24 | External optical raster acquisition and inspection | Completed |
-| 25 | Dataset validation documentation and Git synchronization | Completed |
-| 26 | Project status and handover consolidation | Completed |
-| 27 | External optical raster integration testing | Completed |
-| 28 | Integration milestone documentation | In progress |
+| 21 | Raster normalization | Completed |
+| 22 | Normalization synchronization | Completed |
+| 23 | Original baseline review | Historical unresolved requirement |
+| 24 | External optical raster acquisition | Completed |
+| 25 | Dataset provenance documentation | Completed |
+| 26 | Status and handover consolidation | Completed |
+| 27 | External optical integration tests | Completed |
+| 28 | Integration milestone documentation | Completed |
+| 29 | Civilian specification migration | In progress |
+| 30 | Civilian data contract review | Planned |
 
-Step 23 was not implemented. Optical validation and integration testing do not satisfy the original classical baseline requirement.
+Step 23 belongs to the archived specification.
 
-## 6. Implemented Components
+It was not implemented and must not be reported
+as completed.
+
+## 8. Existing Implemented Components
 
 ### shared/schemas.py
+
+Existing interfaces:
 
 - SensorType
 - SarSceneMeta
@@ -111,7 +180,11 @@ Step 23 was not implemented. Optical validation and integration testing do not s
 - ReviewStatus
 - EvidenceTrace
 
+These interfaces require civilian compatibility review.
+
 ### shared/config.py
+
+Existing interfaces:
 
 - SensorProfile
 - SensorRegistry
@@ -121,68 +194,74 @@ Step 23 was not implemented. Optical validation and integration testing do not s
 - ProcessingConfig
 - load_processing_config()
 
-### configs/
+### Configuration Files
 
-- sensor_profiles.yaml
-- thresholds.yaml
+- configs/sensor_profiles.yaml
+- configs/thresholds.yaml
 
 ### sar_core/tiler.py
+
+Existing interfaces:
 
 - RasterTile
 - axis_offsets()
 - generate_windows()
 - iter_raster_tiles()
 
-Implemented features:
+Verified behavior:
 
 - Windowed raster reading.
 - Overlapping windows.
 - Partial edge tiles.
-- Multi-band raster support.
-- Masked NoData handling.
-- Window-specific affine transformations.
+- Multi-band support.
+- NoData mask preservation.
 - CRS preservation.
+- Window-specific affine transformations.
 - Generator-based incremental reading.
 
 ### sar_core/normalization.py
 
+Existing interfaces:
+
 - InputUnits
 - normalize_raster()
 
-Implemented features:
+Verified behavior:
 
-- Explicit linear intensity and dB input modes.
+- Explicit linear intensity and decibel input modes.
 - Linear intensity to decibel conversion.
-- Configurable decibel clipping.
+- Configurable clipping.
 - uint8 normalization.
-- Existing NoData mask preservation.
+- NoData mask preservation.
 - Non-finite value masking.
 - Negative linear intensity masking.
-- Multi-band dimensionality preservation.
-- Non-mutating input processing.
+- Multi-band support.
+- Non-mutating processing.
 
-Implementation decisions:
+Implementation details:
 
 - Numerical epsilon: 1e-12.
 - Zero linear intensity is floored using epsilon.
 - Negative linear intensity is masked.
 - Output values are rounded using numpy.rint.
-- Masked output pixels retain their mask.
-- Sensor-specific radiometric calibration is not performed.
+- Sensor-specific calibration is not performed.
 
-## 7. Processing Configuration
+## 9. Processing Configuration
 
 | Parameter | Value |
 |---|---|
 | Tile size | 800 pixels |
-| Tile overlap | 128 pixels |
-| Tile stride | 672 pixels |
+| Overlap | 128 pixels |
+| Stride | 672 pixels |
 | Minimum normalization value | -25 dB |
 | Maximum normalization value | +5 dB |
-| Normalized output type | uint8 |
-| Normalized output range | 0–255 |
+| Output type | uint8 |
+| Output range | 0–255 |
 
-## 8. Verified Tests
+These defaults require scientific suitability review
+before use with new environmental datasets.
+
+## 10. Regression Test Baseline
 
 | Module | Passed | Failed |
 |---|---:|---:|
@@ -193,30 +272,31 @@ Implementation decisions:
 | test_external_raster.py | 6 | 0 |
 | Total | 69 | 0 |
 
-Recorded execution results:
+Recorded results:
 
-- Independent normalization: 12 passed in 0.55 seconds.
-- Normalization regression: 63 passed in 0.86 seconds.
-- Initial external raster validation: 63 passed in 0.81 seconds.
-- Documentation consolidation: 63 passed in 0.76 seconds.
-- Independent external integration: 6 passed in 0.65 seconds.
-- Latest full regression: 69 passed in 0.94 seconds.
+- Normalization unit tests: 12 passed in 0.55s.
+- Normalization regression: 63 passed in 0.86s.
+- External raster validation: 63 passed in 0.81s.
+- Documentation consolidation: 63 passed in 0.76s.
+- External integration: 6 passed in 0.65s.
+- Integration regression: 69 passed in 0.94s.
+- Step 28 regression: 69 passed in 0.93s.
+- Step 29 preliminary regression: 69 passed in 1.14s.
 
-Verification environment:
+The Step 29 preliminary regression predates confirmation
+that the revised specification was saved.
 
-- Windows
-- Python 3.12.10
-- pytest 9.2.0
-- .venv
-- VS Code CMD
+Final migration regression remains pending.
 
-## 9. External Dataset Validation
+## 11. External Dataset Validation
 
-Dataset: RGB.byte.tif
+Dataset:
+
+    RGB.byte.tif
 
 Source:
 
-https://raw.githubusercontent.com/rasterio/rasterio/main/tests/data/RGB.byte.tif
+    https://raw.githubusercontent.com/rasterio/rasterio/main/tests/data/RGB.byte.tif
 
 Local path:
 
@@ -228,27 +308,30 @@ Validation report:
 
 | Property | Value |
 |---|---|
-| File size | 1,745,956 bytes |
+| File size | 1745956 bytes |
 | Format | GeoTIFF |
-| Dimensions | 791 × 718 |
+| Dimensions | 791 x 718 |
 | Bands | 3 |
 | Data type | uint8 |
 | CRS | EPSG:32618 |
 | NoData | 0 |
-| Valid band-pixel values | 1,148,458 |
-| Masked band-pixel values | 555,356 |
+| Valid band-pixel values | 1148458 |
+| Masked band-pixel values | 555356 |
 
 SHA-256:
 
     d7cbe932c7ed74a627706a9e9df99f706df3e5abc7d45a49e9d00677a6b09eb4
 
-Raw raster data is excluded from Git.
+Raw data is excluded from Git.
 
-The validation report contains provenance, metadata, pixel statistics, reproduction commands, integration results and limitations.
+The source URL references a mutable branch.
 
-The sample is optical imagery, not SAR imagery.
+The recorded checksum identifies the validated local file.
 
-## 10. External Integration Testing
+This dataset is an optical software testing fixture,
+not a validated scientific environmental dataset.
+
+## 12. External Integration Tests
 
 File:
 
@@ -263,102 +346,126 @@ Verified tests:
 - test_external_nodata_preservation
 - test_external_spatial_metadata
 
+The integration tests compare existing raster reader
+output with direct Rasterio reads.
+
+The default tile size exceeds the raster dimensions,
+resulting in a single window.
+
 All six tests passed.
 
-The integration tests compare the existing raster reader output with direct Rasterio reads.
-
-The default tile size exceeds the external raster dimensions, resulting in a single window.
-
-Verified properties include:
-
-- Dataset dimensions and format.
-- Multi-band data preservation.
-- Valid pixel consistency.
-- NoData mask preservation.
-- CRS preservation.
-- Affine transformation preservation.
-
-The external fixture is optional. Tests are configured to skip when the file is unavailable.
-
-Expected regression baseline with the fixture:
+Expected result with the external fixture:
 
     69 passed
 
-Expected regression baseline without the fixture:
+Expected result without the external fixture:
 
     63 passed, 6 skipped
 
 The missing-fixture path has not been independently verified.
 
-## 11. Verified Git Checkpoints
+## 13. Revised Phase 1 Acceptance
 
-- 9b26e4b: External optical raster integration testing.
-- 3687c8d: Phase 1 status and handover consolidation.
+Reference: PROJECT_SPEC.md v2.0, Section 9.
+
+| ID | Requirement | Status |
+|---|---|---|
+| P1-01 | Repository and environment | Prior evidence |
+| P1-02 | Civilian data contracts | Pending |
+| P1-03 | Configuration management | Prior evidence |
+| P1-04 | Raster ingestion and tiling | Prior evidence |
+| P1-05 | Numerical normalization | Prior evidence |
+| P1-06 | External optical integration | Prior evidence |
+| P1-07 | Provenance and Git exclusions | Prior evidence |
+| P1-08 | Environmental dataset acquisition | Pending |
+| P1-09 | Environmental dataset validation | Pending |
+| P1-10 | Environmental raster visualization | Pending |
+| P1-11 | Final regression and synchronization | Pending |
+
+Six of eleven requirements have preliminary supporting
+evidence.
+
+Phase 1 remains incomplete.
+
+Do not confuse the revised acceptance requirements
+with those of the archived specification.
+
+## 14. Revised Development Roadmap
+
+### Phase 1 — Data and Foundation
+
+Status: In progress.
+
+### Phase 2 — Environmental Analysis
+
+Status: Not started.
+
+### Phase 3 — Machine Learning
+
+Status: Not started.
+
+### Phase 4 — Multi-Sensor Environmental Analysis
+
+Status: Not started.
+
+### Phase 5 — Deployment and Visualization
+
+Status: Not started.
+
+Each phase requires documented acceptance verification.
+
+## 15. Verified Git Checkpoints
+
+- 9e5964c: Integration milestone documentation.
+- 9b26e4b: External optical integration tests.
+- 3687c8d: Status and handover consolidation.
 - 617b876: External raster validation and provenance.
-- d5e9189: Normalization milestone synchronization.
+- d5e9189: Normalization synchronization.
 - a10a9ad: Raster normalization implementation.
-- 46c025f: Raster ingestion milestone documentation.
+- 46c025f: Raster ingestion documentation.
 - c4a670c: Windowed raster ingestion.
 - b310fe3: Processing configuration validation.
 
-Earlier history remains available through git log.
+The specification migration commit remains pending.
 
-## 12. Original Phase 1 Acceptance
+## 16. Known Limitations
 
-Reference: Section 9 of the original specification.
-
-| Requirement | Status |
-|---|---|
-| Repository setup | Completed |
-| Shared data contracts | Completed |
-| Raster tiler | Completed |
-| Classical baseline | Pending |
-| Bhoonidhi access | Unverified |
-| GFW token activation | Unverified |
-| EOS-04 scenes | Pending |
-| LS-SSDD dataset | Pending |
-| EOS-04 metadata inspection | Pending |
-| Coastal quick-look validation | Pending |
-
-Three of ten individually enumerated original requirements are satisfied.
-
-Additional software engineering milestones do not replace outstanding acceptance requirements.
-
-Phase 1 must not be marked complete.
-
-Phase 2 has not started.
-
-## 13. Known Limitations
-
-- Original raster ingestion unit tests use synthetic GeoTIFFs.
-- Raster normalization tests use synthetic arrays.
-- External optical validation is not SAR validation.
-- External integration testing covers a single window.
-- External multi-window integration remains unverified.
-- Missing-fixture skip behavior remains unverified.
-- Sensor-specific radiometric calibration is not implemented.
-- Source radiometric units must be verified.
-- Actual peak memory consumption has not been benchmarked.
+- Civilian data contract review remains pending.
+- Scientific environmental datasets are not acquired.
+- Real SAR product metadata remains unverified.
+- Sensor-specific calibration is not implemented.
+- Existing normalization defaults require review.
+- External integration covers one window.
+- External multi-window integration is unverified.
+- Missing-fixture skip behavior is unverified.
+- Peak memory consumption has not been benchmarked.
 - Edge tiles are not padded.
 - Cross-record referential integrity is not implemented.
-- EvidenceTrace remains a generic research schema.
-- Scientific detection performance has not been evaluated.
+- Environmental classification is not implemented.
+- Scientific evaluation results are unavailable.
 
-## 14. Current Assisted Development Scope
+## 17. Approved Development Scope
 
-The original specification is preserved as a historical and engineering reference.
+The project is exclusively focused on civilian
+environmental research.
 
-Current assisted development covers general-purpose software engineering, civilian raster analysis, testing, documentation and reproducibility.
+Approved research areas:
 
-Military target detection, operational surveillance, tracking and tactical alerting implementation remain outside the current assisted development scope.
+- Surface water extent.
+- Coastal land cover.
+- Vegetation assessment.
+- Environmental change.
+- Scientific evaluation.
+- Environmental visualization.
+- Reproducible deployment.
 
-Any proposed civilian research specification requires explicit user approval.
+Military target detection, vessel tracking, operational
+surveillance, AIS association and tactical alerting
+are excluded from the active specification.
 
-Do not silently substitute a different project or claim that original acceptance requirements have been met.
+## 18. Resume Commands
 
-## 15. Resume Commands
-
-Run inside VS Code CMD:
+Execute in Windows VS Code CMD:
 
     cd /d C:\Users\sumit\Projects\sagarwatch-sar
     .venv\Scripts\activate.bat
@@ -368,45 +475,75 @@ Run inside VS Code CMD:
     python --version
     python -m pytest tests -q
 
-Expected regression baseline with the external fixture:
+Expected regression baseline:
 
     69 passed
 
-Independent external integration verification:
+Verify active specification:
 
-    python -m pytest tests/test_external_raster.py -v
+    findstr /n /c:"Specification version" docs\PROJECT_SPEC.md
 
-Optional external raster integrity verification:
+Expected version:
+
+    2.0
+
+Optional external fixture verification:
 
     certutil -hashfile data\raw\validation\RGB.byte.tif SHA256
 
-Compare the resulting checksum with Section 9.
+Compare against the recorded checksum.
 
-## 16. Resume Instructions
+## 19. Resume Instructions
 
-Before further development:
+Before continuing implementation:
 
 1. Read docs/PROJECT_SPEC.md.
 2. Read docs/PROJECT_STATUS.md.
 3. Read docs/HANDOVER.md.
 4. Read docs/DATASET_VALIDATION.md.
-5. Verify the latest Git checkpoint.
+5. Verify the current Git checkpoint.
 6. Verify the regression baseline.
-7. Confirm the approved development scope.
-8. Continue only with an approved, incomplete milestone.
+7. Review the revised Phase 1 acceptance criteria.
+8. Continue the next approved incomplete milestone.
 
 Do not repeat completed dataset downloads unnecessarily.
 
-Do not invent results, commit identifiers, access credentials or scientific metrics.
+Do not silently modify the specification.
 
-Do not claim Phase 1 is complete.
+Do not fabricate results or commit identifiers.
 
-## 17. Next Action
+Do not declare Phase 1 complete prematurely.
 
-Complete Step 28 documentation synchronization.
+## 20. Immediate Next Action
 
-Verify documentation changes and the regression baseline, commit the documentation milestone, push it to GitHub and confirm a clean working tree.
+Complete Step 29:
 
-No Python implementation changes are required for Step 28.
+- Save the migrated status and handover documents.
+- Verify Git changes.
+- Run final regression tests.
+- Stage the specification and archive.
+- Stage the updated status and handover.
+- Verify staged changes.
+- Commit and push the migration.
+- Confirm a clean synchronized working tree.
 
-Subsequent development scope must be confirmed before beginning another implementation milestone.
+## 21. Subsequent Milestone
+
+Step 30 — Civilian Data Contract Compatibility Review.
+
+Relevant files:
+
+    shared/schemas.py
+    tests/test_schemas.py
+
+Review existing interfaces against specification v2.0.
+
+Identify reusable environmental data contracts and
+incompatible legacy interfaces.
+
+Prepare an implementation proposal before modifying code.
+
+No new dependencies are required for the documentation
+migration.
+
+End of handover.

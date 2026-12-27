@@ -1,270 +1,766 @@
-# SagarWatch-SAR: A-to-Z Project Specification & Engineering Blueprint
 
-**Subtitle:** Multi-Sensor Maritime Dark Vessel Detection, Spatiotemporal AIS Fusion & Evidence-Trace Alerting for the Indian Ocean Region (IOR)\
-**Domain:** Defence / Maritime Domain Awareness (MDA) | Synthetic-Aperture Radar (SAR) | Deep Learning & Geospatial AI\
-**Strategic Alignment:** Indian Navy / Indian Coast Guard | iDEX Open Challenges | DRDO / ISRO Open Data Ecosystem\
-**Document Version:** 1.0\
-**Target Tier:** Strong Engineering Portfolio / Research-Ready Prototype (TRL 1–3 $\rightarrow$ TRL 4 Software Pipeline)
+# SagarWatch-SAR
+
+## Project Specification and Engineering Blueprint
+
+**Multi-Sensor Satellite Imagery Analysis for Coastal Environmental Monitoring**
+
+| Property | Value |
+|---|---|
+| Specification version | 2.0 |
+| Revision date | 2026-12-27 |
+| Project category | Civilian geospatial research |
+| Development approach | Modular, test-driven engineering |
+| Primary language | Python |
+| Repository | sagarwatch-sar |
+| Previous specification | docs/archive/PROJECT_SPEC_v1.0.md |
+| Migration checkpoint | 9e5964c |
 
 ---
 
 ## 1. Executive Summary
 
-**SagarWatch-SAR** is an end-to-end Maritime Domain Awareness (MDA) system that detects non-cooperative ("dark") vessels operating without Automatic Identification System (AIS) broadcasts across the Indian Ocean Region—under cloud cover, monsoon weather, and darkness—using open **Synthetic-Aperture Radar (SAR)** satellite imagery.
+SagarWatch-SAR is a civilian geospatial research platform designed to process satellite imagery, assess coastal environmental conditions, quantify environmental changes and produce reproducible scientific outputs.
 
-Unlike tutorial-grade object detection demos that simply draw bounding boxes on pre-cropped ship datasets, SagarWatch-SAR implements the complete operational intelligence chain:
+The platform combines optical and Synthetic Aperture Radar (SAR) imagery for environmental research, with particular emphasis on surface water extent, vegetation, coastal land cover and long-term environmental change.
 
-1. **Memory-safe geospatial tiling** of full-swath SAR GeoTIFF scenes (`rasterio` windowed reads).
-2. **Domain-specific radar preprocessing** (decibel $\sigma^0$ calibration, Lee speckle filtering, coastline buffering, and fixed offshore infrastructure masking).
-3. **Rigorous classical-vs-deep-learning benchmarking** (2D CA-CFAR baseline vs. multi-channel `YOLO11m` / `RT-DETR` with sliced inference).
-4. **Physics-aware spatiotemporal AIS fusion** accounting for dead-reckoning kinematics and SAR azimuth displacement.
-5. **Calibrated Evidence-Trace alerting** that separates probable dark vessels from compliant ships, fixed oil rigs, and low-confidence sea clutter.
-6. **Cross-sensor operational transfer** from Sentinel-1 / xView3-SAR onto **ISRO EOS-04 (RISAT-1A)** and **NISAR S-SAR** scenes over Indian coastal waters (Visakhapatnam, Mumbai / Mumbai High, Kochi, Port Blair).
+The project integrates geospatial software engineering, image processing, machine learning, scientific evaluation, backend development and reproducible deployment.
+
+All reported scientific and engineering results must originate from documented experiments.
 
 ---
 
-## 2. Operational Context & Indian Defence Alignment
+## 2. Problem Statement
 
-### 2.1 The Real Capability Gap
+Coastal environments experience continuous changes caused by seasonal variation, flooding, erosion, vegetation changes, urban development and other natural or human-induced processes.
 
-Optical satellites fail during the Southwest/Northeast Monsoons and at night. The Indian Navy and Coast Guard monitor millions of square kilometers across the Arabian Sea, Bay of Bengal, and Andaman & Nicobar choke points for:
+Satellite imagery provides repeatable observations of these environments. However, differences in spatial resolution, coordinate systems, acquisition conditions, cloud coverage and sensor characteristics complicate consistent analysis.
 
-* **Illegal, Unreported, and Unregulated (IUU) fishing**
-* **Smuggling, piracy, and unauthorized transshipment**
-* **Unflagged or AIS-spoofing ("dark") commercial and tactical vessels**
+A reproducible processing platform is required to:
 
-### 2.2 Ecosystem Alignment (Open to Individuals)
-
-* **iDEX (Innovations for Defence Excellence):** Aligns with maritime surveillance and AI-driven sensor-fusion problem statements. No minimum TRL is required to apply; a validated bench/software proof-of-concept (TRL 1–3) qualifies prior to SPARK grant incorporation (up to ₹1.5 crore).
-* **ISRO Open Data Mandate:** Uses free **Bhoonidhi Portal** (`bhoonidhi.nrsc.gov.in`) SAR products (**EOS-04 C-band** and **NISAR S-band**), demonstrating indigenous sensor compatibility.
-* **Non-Hardware / Compute-Honest Rationale:** Unlike UAV Edge-ISR (which requires strict SWaP deployment on Jetson/Hailo), SAR maritime scenes are massive GeoTIFF swaths processed at **ground stations or cloud nodes**. Therefore, Phase 1–2 deployment targets a **containerized FastAPI + ONNX Runtime ground-station service**, not a microcontroller.
-
-### 2.3 Honest Operational Scope Boundaries
-
-* **EOS-04 Free Modes (`MRS` / `CRS`) Resolution:** Free open-data modes offer \~25–33 m azimuth resolution (`MRS`, 160 km swath) and \~50 m azimuth resolution (`CRS`, 220–240 km swath) with \~50 m geolocation accuracy.
-* **Minimum Detectable Vessel Class:** Scoped explicitly to **medium-to-large commercial and industrial vessels ($\ge 50\text{–}80\text{ m}$ length)** on free ScanSAR products. Sub-pixel wooden boats are explicitly declared out-of-scope for medium-resolution SAR.
-* **Historical vs. Live AIS:** Public free real-time AIS around India is restricted. Validation uses **historical archived scenes paired with Global Fishing Watch (GFW) API v3 snapshots** (non-commercial, CC BY-NC 4.0) rather than claiming a free live naval AIS feed.
+- Validate heterogeneous satellite raster products.
+- Preserve spatial metadata throughout processing.
+- Handle missing and invalid observations.
+- Generate environmental classification maps.
+- Quantify changes between observations.
+- Evaluate results against independent reference datasets.
+- Present scientific results through accessible visualizations.
 
 ---
 
-## 3. System Architecture
+## 3. Project Objectives
 
-The system operates as a decoupled three-stage pipeline connected by strict `Pydantic` data contracts (`shared/schemas.py`):
+### 3.1 Primary Objectives
 
-```text
-[Raw SAR GeoTIFF: Sentinel-1 / ISRO EOS-04 / NISAR L2-GCOV]
-                            │
-                            ▼
-┌──────────────────────────────────────────────────────────┐
-│ STAGE 1: Geospatial Tiling & Clutter Suppression         │
-│  • Windowed rasterio reads (800×800 px, 128 px overlap)  │
-│  • Linear-to-dB scaling & outlier clipping [-25, +5 dB]  │
-│  • Lee speckle filtering + local contrast channel        │
-│  • Buffered coastline mask (+200 m inland / -50 m sea)   │
-└───────────────────────────┬──────────────────────────────┘
-                            │
-              ┌─────────────┴─────────────┐
-              ▼                           ▼
-┌───────────────────────────┐ ┌────────────────────────────┐
-│ STAGE 2A: Classical Base  │ │ STAGE 2B: Deep Learning    │
-│  • 2D CA-CFAR detector    │ │  • YOLO11m / RT-DETR       │
-│  • Guard & background win │ │  • SAHI sliced inference   │
-│  • Local SNR (dB) output  │ │  • ONNX FP16/INT8 export   │
-└─────────────┬─────────────┘ └─────────────┬──────────────┘
-              └─────────────┬───────────────┘
-                            │  Merge NMS + Affine Transform
-                            │  Pixel (row, col) ──► WGS84 (lat, lon)
-                            ▼
-┌──────────────────────────────────────────────────────────┐
-│ STAGE 3: Physics-Aware AIS Fusion & Evidence-Trace       │
-│  • GFW API v3 historical AIS & fixed infrastructure      │
-│  • Dead-reckoning projection (SOG/COG to SAR timestamp)  │
-│  • SAR azimuth-shift uncertainty compensation            │
-│  • cKDTree spatial matching & 4-tier Evidence-Trace      │
-└───────────────────────────┬──────────────────────────────┘
-                            │
-                            ▼
-┌──────────────────────────────────────────────────────────┐
-│ SERVING & TACTICAL UI                                    │
-│  • FastAPI REST service (Dockerized)                     │
-│  • GeoJSON tactical report export                        │
-│  • Interactive Leaflet/Folium map viewer                 │
-└──────────────────────────────────────────────────────────┘
+- Develop a modular geospatial raster processing foundation.
+- Support documented optical and SAR environmental datasets.
+- Estimate surface water extent.
+- Perform coastal land-cover analysis.
+- Assess vegetation and environmental changes.
+- Compare observations across acquisition dates.
+- Evaluate environmental classification accuracy.
+- Generate reproducible scientific reports.
+- Deploy an accessible environmental analysis platform.
+
+### 3.2 Engineering Objectives
+
+- Maintain clear module boundaries.
+- Implement validated configuration management.
+- Preserve coordinate reference systems and spatial transformations.
+- Support incremental raster processing.
+- Maintain automated unit and integration tests.
+- Document dataset provenance.
+- Measure processing latency and memory consumption.
+- Support reproducible execution environments.
+- Maintain version-controlled documentation.
+
+### 3.3 Scope Boundaries
+
+The project is exclusively intended for civilian environmental research.
+
+Excluded applications include:
+
+- Military target detection.
+- Vessel identification or tracking.
+- Operational maritime surveillance.
+- AIS association and vessel intelligence.
+- Tactical alerting.
+- Military decision-support systems.
+
+Environmental analysis outputs must describe environmental features and aggregate environmental changes rather than individual vessels or operational targets.
+
+---
+
+## 4. System Architecture
+
+```mermaid
+flowchart TD
+    A[Public Environmental Satellite Datasets]
+    B[Dataset Registry and Provenance]
+    C[Raster Ingestion and Validation]
+    D[Preprocessing and Quality Control]
+    E[Environmental Analysis]
+    F[Scientific Evaluation]
+    G[Environmental Results Store]
+    H[REST API]
+    I[Interactive Environmental Dashboard]
+    J[Scientific Reports]
+
+    A --> B
+    B --> C
+    C --> D
+    D --> E
+    E --> F
+    E --> G
+    F --> G
+    G --> H
+    H --> I
+    G --> J
 ```
 
-### 3.1 Four-Tier Evidence-Trace Output Classification
+### 4.1 Dataset Layer
 
-Rather than emitting black-box binary alarms, every detected target is classified with structured diagnostic reasons:
+Responsible for dataset acquisition, provenance, licensing, integrity verification and metadata registration.
 
-| Alert Class | Color | Decision Criteria | Operational Action |
-| :--- | :--- | :--- | :--- |
-| `COMPLIANT_MATCHED` | Green | Matched to an AIS ping within kinematic + azimuth uncertainty window | Log MMSI, track history, length consistency |
-| `PROBABLE_DARK_VESSEL` | Red | High DL confidence, CFAR-corroborated, $>500\text{ m}$ from known fixed rig/pier, no AIS match | Priority analyst alert with coordinates & SNR |
-| `FIXED_INFRASTRUCTURE` | Slate/Grey | Overlaps GFW fixed infrastructure layer or persistent scatterer mask | Suppress from dark-vessel alerts (audit log) |
-| `AMBIGUOUS_CLUTTER` | Amber | Low DL confidence, uncorroborated by CFAR, or $<2\text{ km}$ inshore in high sea clutter | Route to human-in-the-loop review queue |
+### 4.2 Processing Layer
 
----
+Responsible for raster ingestion, masking, spatial metadata preservation, normalization and environmental preprocessing.
 
-## 4. Mathematical & Physics Foundations
+### 4.3 Environmental Analysis Layer
 
-Raw linear SAR intensity spans several orders of magnitude. To stabilize neural network gradients and suppress bright land spikes:
+Responsible for surface water mapping, land-cover classification, vegetation assessment and environmental change analysis.
 
-$$
-\sigma^0_{\text{dB}} = 10 \cdot \log_{10}(\max(I, \epsilon))
-$$
+### 4.4 Scientific Evaluation Layer
 
-Values are clipped to $[\sigma_{\min}, \sigma_{\max}]$ (default $[-25.0, +5.0]\text{ dB}$) and scaled to $[0, 255]$ (`uint8`) for vision backbones:
+Responsible for reference-data comparison, accuracy assessment, uncertainty reporting and reproducibility.
 
-$$
-I_{\text{norm}} = \text{clip}\left(\frac{\sigma^0_{\text{dB}} - \sigma_{\min}}{\sigma_{\max} - \sigma_{\min}}, 0, 1\right) \times 255
-$$
+### 4.5 Presentation Layer
 
-### 4.2 3-Channel SAR Input Representation
-
-Because SAR is single- or dual-polarization rather than RGB, inputs are constructed as physics-informed 3-channel tensors:
-
-* **Dual-Pol Sensors (`Sentinel-1 VV/VH` or `EOS-04 HH/HV`):** `[Co-Pol dB, Cross-Pol dB, (Co-Pol - Cross-Pol) dB]`
-* **Single-Pol Fallback (e.g., `LS-SSDD-v1.0`):** `[Raw Intensity dB, Lee-Filtered dB, Local Contrast Map]`
-
-### 4.3 2D CA-CFAR Thresholding (Classical Baseline)
-
-For each pixel under test with linear power $I$, let $\mu_{\text{bg}}$ be the mean power in an outer background ring excluding an inner guard window. The local Signal-to-Noise Ratio is:
-
-$$
-\text{SNR}_{\text{dB}} = 10 \cdot \log_{10}\left(\frac{I}{\mu_{\text{bg}}}\right)
-$$
-
-A target hit is triggered when $\text{SNR}_{\text{dB}} \ge \alpha_{\text{dB}}$ (typically swept across $10\text{–}16\text{ dB}$ to trace the Receiver Operating Characteristic / False-Alarm curve).
-
-### 4.4 SAR Azimuth Displacement (Moving Ship Offset)
-
-A vessel moving with a radial velocity component $v_r$ toward or away from the radar line-of-sight undergoes a Doppler frequency shift, displacing its imaged position **along the satellite's azimuth (flight) track** by:
-
-$$
-\Delta x_{\text{az}} \approx \frac{R \cdot v_r}{V_{\text{sat}}}
-$$
-
-where $R$ is the slant range to the target ($\sim 600\text{–}900\text{ km}$) and $V_{\text{sat}}$ is the satellite ground velocity ($\sim 7.5\text{ km/s}$). A vessel moving at $10\text{ knots}$ ($\sim 5.1\text{ m/s}$) can appear hundreds of meters displaced from its wake or AIS position. Our matching engine widens its elliptical uncertainty radius along the orbit azimuth vector instead of using a naive isotropic circle.
+Responsible for environmental maps, aggregate statistics, scientific reports and documented API access.
 
 ---
 
-## 5. Multi-Tier Dataset Strategy
+## 5. Technology Stack
 
-To avoid exhausting Google Drive and Colab storage (the full `xView3-SAR` dataset exceeds **1.4 TB**), SagarWatch-SAR uses a **3-tier dataset stack**:
+| Layer | Proposed technologies |
+|---|---|
+| Core language | Python 3.12 |
+| Numerical processing | NumPy |
+| Raster processing | Rasterio, GDAL |
+| Data validation | Pydantic |
+| Configuration | YAML |
+| Vector geospatial processing | GeoPandas, Shapely, PyProj |
+| Image processing | SciPy, scikit-image |
+| Machine learning | PyTorch |
+| Model portability | ONNX, ONNX Runtime |
+| Scientific visualization | Matplotlib |
+| Backend | FastAPI |
+| Database | PostgreSQL, PostGIS |
+| Interactive maps | Leaflet, GeoJSON |
+| Testing | pytest |
+| Version control | Git, GitHub |
+| Continuous integration | GitHub Actions |
+| Deployment | Docker |
 
-| Tier | Dataset | Approx. Size | Sensor / Band | Purpose & Split Strategy |
-| :--- | :--- | :--- | :--- | :--- |
-| **Tier 1** | **LS-SSDD-v1.0** (`radars.ac.cn` / GitHub) | \~2.5 GB | Sentinel-1 (C-band), 9,000 chips (`800×800 px`) | Fast Colab iteration; heavy inshore/port clutter. Official split: scenes `01–10` train, `11–15` test (zero scene leakage). |
-| **Tier 2** | **xView3-SAR Subset** (`iuu.xview.us`) | \~35–45 GB (15–20 coastal scenes) | Sentinel-1 dual-pol (`VV`/`VH`) | Multi-polarization training, vessel vs. fixed structure classification, and vessel length estimation. |
-| **Tier 3** | **ISRO Bhoonidhi** (`bhoonidhi.nrsc.gov.in`) | \~1–3 GB / scene | **EOS-04 MRS/CRS** (`HH+HV`, C-band) & **NISAR S-SAR** (`L2-GCOV`, S-band) | Unseen cross-sensor operational test over Indian ports (Visakhapatnam, Mumbai/Mumbai High, Kochi, Port Blair). |
+Technologies listed here are planned unless explicitly recorded as implemented in PROJECT_STATUS.md.
 
-### 5.1 External Verification Layers (Global Fishing Watch API v3)
-
-* **Fixed Infrastructure Layer:** Known oil rigs, platforms, and offshore wind/buoy structures (crucial for Mumbai High and KG Basin hard-negative suppression).
-* **Historical Sentinel-1 SAR Detections & AIS Gap Events:** Used to cross-validate dark-vessel flags on archived dates.
-* **Attribution Requirement:** All UI maps and reports must display `"Powered by Global Fishing Watch."` (CC BY-NC 4.0).
+New dependencies must be introduced only when required.
 
 ---
 
-## 6. Repository Structure
+## 6. Dataset Strategy
+
+### 6.1 Candidate Environmental Datasets
+
+| Dataset | Category | Intended application |
+|---|---|---|
+| Sentinel-1 | SAR | Environmental surface water analysis |
+| Sentinel-2 | Multispectral optical | Water, vegetation and land-cover analysis |
+| Landsat | Multispectral optical | Long-term environmental change |
+| JRC Global Surface Water | Reference dataset | Surface water comparison |
+| ESA WorldCover | Reference dataset | Land-cover comparison |
+| Rasterio RGB.byte.tif | Optical test fixture | Software integration testing |
+
+Dataset availability, licensing, product compatibility and reference suitability must be verified before use.
+
+### 6.2 Dataset Provenance
+
+Every acquired research dataset must record:
+
+- Dataset identifier.
+- Provider.
+- Source URL.
+- Acquisition date.
+- Observation date.
+- Sensor and product type.
+- Processing level.
+- Spatial resolution.
+- Coordinate reference system.
+- Raster dimensions.
+- Band descriptions.
+- NoData representation.
+- File checksum.
+- Applicable license.
+- Known quality limitations.
+
+### 6.3 Dataset Management
+
+Raw datasets must remain excluded from Git.
+
+Dataset manifests, acquisition documentation, integrity checksums and reproducible processing instructions may be version controlled.
+
+Credentials and access tokens must never be committed.
+
+### 6.4 Existing Validation Fixture
+
+The existing Rasterio RGB.byte.tif fixture is retained for general software integration testing.
+
+Its successful validation does not establish compatibility with scientific satellite products or environmental classification accuracy.
+
+---
+
+## 7. Functional Requirements
+
+### FR-01 — Dataset Registration
+
+Register environmental datasets with validated provenance and metadata.
+
+### FR-02 — Raster Ingestion
+
+Read supported geospatial raster files and preserve spatial metadata.
+
+### FR-03 — Data Quality Validation
+
+Identify missing values, invalid observations and unsupported metadata.
+
+### FR-04 — Raster Preprocessing
+
+Prepare environmental raster observations using documented, sensor-appropriate preprocessing methods.
+
+### FR-05 — Environmental Water Mapping
+
+Generate environmental surface water classification maps.
+
+### FR-06 — Land-Cover Analysis
+
+Produce environmental land-cover classifications using documented class definitions.
+
+### FR-07 — Vegetation Assessment
+
+Calculate suitable vegetation indicators from compatible optical imagery.
+
+### FR-08 — Environmental Change Analysis
+
+Compare spatially compatible observations across documented acquisition dates.
+
+### FR-09 — Scientific Evaluation
+
+Evaluate environmental outputs using appropriate independent reference datasets.
+
+### FR-10 — Environmental Visualization
+
+Display environmental classification maps, aggregate statistics and temporal comparisons.
+
+### FR-11 — Scientific Reporting
+
+Generate reports containing dataset provenance, processing configuration, evaluation results and limitations.
+
+### FR-12 — Reproducible Execution
+
+Support documented execution of the environmental analysis workflow.
+
+---
+
+## 8. Non-Functional Requirements
+
+### 8.1 Reliability
+
+- Invalid inputs must produce understandable errors.
+- Missing datasets must not silently produce fabricated results.
+- Existing verified behavior must remain protected by regression tests.
+
+### 8.2 Maintainability
+
+- Separate processing, evaluation and presentation responsibilities.
+- Use descriptive identifiers and documented interfaces.
+- Avoid unnecessary framework dependencies.
+
+### 8.3 Reproducibility
+
+- Record dataset identifiers and checksums.
+- Record processing configurations.
+- Record dependency versions.
+- Record experiment settings and evaluation procedures.
+
+### 8.4 Performance
+
+- Measure execution time using documented workloads.
+- Measure memory consumption using reproducible procedures.
+- Do not claim performance improvements without comparative measurements.
+
+### 8.5 Security
+
+- Keep credentials outside source control.
+- Validate external inputs.
+- Avoid exposing local filesystem paths or secrets through public interfaces.
+
+### 8.6 Scientific Integrity
+
+- Distinguish measured results from expected results.
+- Document reference-data limitations.
+- Avoid unsupported accuracy claims.
+- Report failed experiments and known limitations.
+
+---
+
+## 9. Development Roadmap
+
+### Phase 1 — Data and Foundation
+
+**Objective**
+
+Establish a verified general-purpose raster foundation and acquire a suitable civilian environmental research dataset.
+
+**Deliverables**
+
+- Repository and development environment.
+- Civilian-compatible shared data contracts.
+- Validated configuration management.
+- Raster ingestion and tiling.
+- Numerical normalization.
+- Synthetic unit tests.
+- External optical integration tests.
+- Dataset provenance documentation.
+- Environmental research dataset acquisition.
+- Scientific raster metadata validation.
+- Environmental raster visualization.
+
+**Acceptance Criteria**
+
+| ID | Acceptance requirement |
+|---|---|
+| P1-01 | Repository and development environment verified |
+| P1-02 | Shared data contracts reviewed for civilian compatibility |
+| P1-03 | Configuration management validated |
+| P1-04 | Raster ingestion and tiling unit tests passed |
+| P1-05 | Numerical normalization unit tests passed |
+| P1-06 | External optical raster integration tests passed |
+| P1-07 | Dataset provenance and Git exclusions verified |
+| P1-08 | At least one suitable civilian environmental satellite dataset acquired |
+| P1-09 | Environmental dataset metadata and integrity validated |
+| P1-10 | Environmental raster visualization successfully generated |
+| P1-11 | Regression suite passed and documentation synchronized |
+
+**Exit Gate**
+
+All Phase 1 acceptance requirements must be verified and documented.
+
+### Phase 2 — Environmental Analysis
+
+**Objective**
+
+Implement and evaluate interpretable environmental analysis methods.
+
+**Deliverables**
+
+- Environmental water classification.
+- Optical vegetation indicators.
+- Environmental land-cover analysis.
+- Reference-data preparation.
+- Scientific evaluation module.
+- Environmental visualization outputs.
+- Baseline experiment report.
+
+**Acceptance Criteria**
+
+- At least one environmental analysis method implemented.
+- Relevant reference data documented.
+- Classification results evaluated quantitatively.
+- Environmental outputs visualized.
+- Processing limitations documented.
+- Unit and integration tests passed.
+
+**Exit Gate**
+
+A reproducible environmental baseline experiment with measured scientific results.
+
+### Phase 3 — Machine Learning
+
+**Objective**
+
+Develop and evaluate machine learning methods for environmental segmentation.
+
+**Deliverables**
+
+- Environmental training dataset preparation.
+- Documented training and validation partitions.
+- Environmental segmentation model.
+- Training configuration.
+- Evaluation results.
+- Model export.
+- Reproducible inference workflow.
+
+**Acceptance Criteria**
+
+- Training and evaluation datasets documented.
+- Data leakage controls documented.
+- Model evaluation performed on held-out environmental observations.
+- Results compared with the Phase 2 baseline.
+- Model export and inference compatibility verified.
+- Experiments reproducible from recorded configurations.
+
+**Exit Gate**
+
+A verified environmental segmentation model with documented evaluation results.
+
+### Phase 4 — Multi-Sensor Environmental Analysis
+
+**Objective**
+
+Compare environmental observations across compatible sensors and acquisition dates.
+
+**Deliverables**
+
+- Multi-sensor environmental dataset registry.
+- Spatial compatibility validation.
+- Environmental temporal comparison.
+- Aggregate environmental change statistics.
+- Uncertainty assessment.
+- Multi-sensor research report.
+
+**Acceptance Criteria**
+
+- Dataset compatibility and limitations documented.
+- Environmental comparisons performed on compatible observations.
+- Environmental change statistics generated.
+- Uncertainty and reference limitations reported.
+- Reproducible evaluation completed.
+
+**Exit Gate**
+
+A documented environmental comparison experiment with reproducible scientific outputs.
+
+### Phase 5 — Deployment and Visualization
+
+**Objective**
+
+Package the verified environmental analysis platform into a reproducible application.
+
+**Deliverables**
+
+- REST API.
+- Environmental results storage.
+- Interactive environmental maps.
+- Scientific reporting interface.
+- Docker deployment configuration.
+- Continuous integration.
+- Final technical documentation.
+
+**Acceptance Criteria**
+
+- API interfaces documented and tested.
+- Environmental results accessible through the application.
+- Visualization outputs verified.
+- Deployment reproduced in a clean environment.
+- Continuous integration checks passed.
+- Final limitations and scientific results documented.
+
+**Exit Gate**
+
+A demonstrable civilian environmental research platform with reproducible deployment instructions.
+
+---
+
+## 10. Scientific Evaluation
+
+### 10.1 Classification Metrics
+
+| Metric | Purpose |
+|---|---|
+| Intersection over Union (IoU) | Spatial overlap with reference classes |
+| Dice coefficient | Spatial agreement |
+| Precision | Correct positive classifications |
+| Recall | Coverage of reference positives |
+| F1-score | Combined precision and recall |
+| Confusion matrix | Class-specific error analysis |
+
+Metric selection must match the environmental task and available reference data.
+
+### 10.2 Environmental Measurements
+
+Potential outputs include:
+
+- Surface water area.
+- Vegetation coverage.
+- Environmental land-cover proportions.
+- Changes in environmental class area.
+- Aggregate temporal environmental statistics.
+
+Area measurements must use an appropriate spatial reference and documented measurement methodology.
+
+### 10.3 Engineering Measurements
+
+- Processing execution time.
+- Peak memory consumption.
+- Input and output data sizes.
+- Test execution results.
+- Deployment reproducibility.
+
+### 10.4 Experimental Integrity
+
+No numerical performance targets are claimed as achieved in this specification.
+
+Quantitative results must be obtained experimentally and recorded with their methodology.
+
+---
+
+## 11. Proposed Repository Structure
 
 ```text
 sagarwatch-sar/
 ├── configs/
-│   ├── sensor_profiles.yaml       # Sentinel-1, EOS-04 MRS/CRS, NISAR S-SAR metadata
-│   └── thresholds.yaml            # dB clipping, CFAR alpha_dB, AIS match radii
-├── data/                          # Git-ignored (keep large GeoTIFFs out of Git)
-│   ├── raw/                       # bhoonidhi/ | xview3_subset/ | ls_ssdd/ | gfw/
-│   ├── tiles/                     # 800x800 normalized chips + manifest JSONs
-│   └── manifests/                 # scene_registry.csv & strict scene-level splits
 ├── shared/
-│   └── schemas.py                 # Pydantic contracts (SarSceneMeta, RawDetection, EvidenceTrace)
 ├── sar_core/
-│   ├── tiler.py                   # Memory-safe rasterio windowed GeoTIFF tiler
-│   ├── filters.py                 # Lee speckle filter + buffered coastline land mask
-│   ├── cfar_baseline.py           # Classical 2D CA-CFAR detector benchmark
-│   └── geometry.py                # Pixel <-> WGS84 affine transforms & azimuth-shift math
+├── environmental_analysis/
+├── evaluation/
 ├── models/
-│   ├── train_colab.ipynb          # Colab GPU training (LS-SSDD baseline & xView3 fine-tune)
-│   ├── infer_sahi.py              # Full-scene sliced inference + merge NMS -> GeoJSON
-│   └── export_onnx.py             # FP16/INT8 ONNX export + latency profiler
-├── fusion/
-│   ├── gfw_client.py              # Async Global Fishing Watch API v3 fetcher
-│   └── matcher.py                 # Dead-reckoning cKDTree + Evidence-Trace classifier
-├── app/
-│   ├── api.py                     # FastAPI REST service
-│   └── static/map_viewer.html     # Interactive Leaflet map viewer
-├── notebooks/
-│   ├── 01_data_audit_bhoonidhi.ipynb
-│   ├── 02_cfar_vs_dl_ablation.ipynb
-│   └── 03_eos04_nisar_transfer.ipynb
-├── requirements.txt
-├── .env.example
-└── .gitignore
+├── api/
+├── dashboard/
+├── scripts/
+├── tests/
+├── data/
+│   ├── raw/
+│   ├── manifests/
+│   └── processed/
+├── docs/
+│   ├── archive/
+│   │   └── PROJECT_SPEC_v1.0.md
+│   ├── PROJECT_SPEC.md
+│   ├── PROJECT_STATUS.md
+│   ├── HANDOVER.md
+│   └── DATASET_VALIDATION.md
+├── .github/
+│   └── workflows/
+├── .gitignore
+└── README.md
 ```
 
----
+This is a proposed target structure, not a claim that all directories currently exist.
 
-## 7. Technology Stack & Compute Split
+Existing reusable modules should remain in their current locations unless an approved migration requires changes.
 
-| Layer | Technologies | Where It Runs |
-| :--- | :--- | :--- |
-| **Geospatial & SAR Core** | `rasterio`, `geopandas`, `shapely`, `scipy`, `scikit-image`, `numpy` | Local PC (Windows / Python 3.12 venv) |
-| **Deep Learning Training** | `PyTorch`, `Ultralytics YOLO11m` / `RT-DETR`, `SAHI` | Google Colab (T4 / L4 / A100 GPU) |
-| **Fusion & Verification** | `gfw-api-python-client`, `scipy.spatial.cKDTree`, `pydantic` | Local PC / Server |
-| **Inference Runtime** | `ONNX Runtime` (FP16 / INT8 quantization) | Local PC / Docker Container |
-| **API & Visualization** | `FastAPI`, `uvicorn`, `Leaflet` / `Folium` (GeoJSON) | Local PC / Docker Container |
+Legacy components must be reviewed for compatibility with the civilian specification before further use.
 
 ---
 
-## 8. Evaluation Framework & Ablation Plan
+## 12. Testing Strategy
 
-Defence evaluators reject single headline metrics (`mAP = 0.94`). SagarWatch-SAR reports four structured evaluation tables:
+### 12.1 Unit Testing
 
-1. **Spatial Zone Breakdown:** Separate metrics for **Inshore ($<2\text{ km}$ from coast)** vs. **Open Ocean ($>2\text{ km}$)**, tracking:
-   * Precision, Recall, $F_1$ Score
-   * **False Alarms per $100\text{ km}^2$** (primary operational metric)
-2. **Classical vs. Deep Learning Ablation:**
-   * `CA-CFAR (raw)` $\rightarrow$ `CA-CFAR (+ land mask)` $\rightarrow$ `YOLO11m (raw)` $\rightarrow$ `YOLO11m (+ Lee filter + land mask)`
-3. **Vessel-Length Sensitivity:** Recall bucketed by estimated vessel length ($<50\text{ m}$, $50\text{–}100\text{ m}$, $100\text{–}200\text{ m}$, $>200\text{ m}$) to document the physical resolution limit of `MRS`/`CRS` swaths.
-4. **Cross-Sensor & Latency Benchmarks:**
-   * Zero-shot vs. fine-tuned degradation when moving from **Sentinel-1** to **ISRO EOS-04** and **NISAR S-SAR**.
-   * End-to-end throughput: seconds per full-scene GeoTIFF, tile inference latency (`ms/tile`), peak RAM (`MB`), and ONNX FP32 vs. FP16/INT8 size and speed.
+Validate individual functions, configuration models and data contracts.
+
+### 12.2 Integration Testing
+
+Validate interactions between modules and supported external environmental datasets.
+
+### 12.3 Regression Testing
+
+Run the existing verified suite after implementation changes.
+
+### 12.4 Scientific Validation
+
+Evaluate environmental analysis results against appropriate reference observations.
+
+### 12.5 Deployment Testing
+
+Verify documented execution and application deployment in a clean environment.
+
+### 12.6 Existing Test Baseline
+
+| Module | Verified passing tests |
+|---|---:|
+| test_schemas.py | 23 |
+| test_config.py | 20 |
+| test_tiler.py | 8 |
+| test_normalization.py | 12 |
+| test_external_raster.py | 6 |
+| Total | 69 |
+
+Last recorded regression execution:
+
+```text
+69 passed in 1.14s
+```
+
+This baseline predates the completed v2.0 migration.
+
+Existing tests do not automatically establish compliance with revised civilian data contracts.
 
 ---
 
-## 9. Phased Execution Roadmap
+## 13. Development Workflow
 
-| Phase | Core Deliverables | Exit / Pass Gate |
-| :--- | :--- | :--- |
-| **Phase 1: Data & Scaffold** | Repo setup, `shared/schemas.py`, `tiler.py`, `cfar_baseline.py`, Bhoonidhi + GFW tokens active, 2–3 EOS-04 scenes + LS-SSDD downloaded | `rasterio` inspects EOS-04 metadata; quick-look plot confirms valid coastal coverage |
-| **Phase 2: Baseline & Ablations** | `filters.py` (Lee + coastline mask), CA-CFAR run on LS-SSDD scenes `11–15`, metrics logger | Baseline table logged: Open-Ocean vs. Inshore $F_1$ and False Alarms / $100\text{ km}^2$ |
-| **Phase 3: DL Training & ONNX** | `train_colab.ipynb` (`YOLO11m` / `RT-DETR`), `infer_sahi.py`, `export_onnx.py` | DL outperforms CA-CFAR on inshore clutter at matched recall; ONNX export verified |
-| **Phase 4: AIS Fusion & Transfer** | `gfw_client.py`, `matcher.py` (Evidence-Trace + azimuth compensation), EOS-04 / NISAR inference | GeoJSON report generated over Indian port (e.g., Mumbai / Vizag) |
-| **Phase 5: Serving & Packaging** | FastAPI service, Docker image, Leaflet tactical map viewer, iDEX-style README & ablation charts | End-to-end reproducible demo running locally with clear visual evidence traces |
+Every implementation milestone must follow this sequence:
+
+1. Review the current specification.
+2. Identify the next approved incomplete requirement.
+3. Explain the proposed implementation.
+4. Implement one module at a time.
+5. Run independent tests.
+6. Run regression tests.
+7. Review changes.
+8. Update relevant documentation.
+9. Commit verified changes.
+10. Push to GitHub.
+11. Verify repository synchronization.
+
+Phase transitions require documented acceptance verification.
+
+Provide complete replacement files instead of scattered code patches.
+
+Preserve the established Windows CMD development workflow.
 
 ---
 
-## 10. Risk Register & Mitigations
+## 14. Development Environment
 
-| Risk | Impact | Mitigation |
-| :--- | :--- | :--- |
-| **Bhoonidhi API throttling / offline archives** | Delayed data acquisition | Order 2–3 online `EOS-04_SAR(MRS)_L2B` scenes manually on Day 1; cache locally. |
-| **xView3-SAR storage overload (\~1.4 TB)** | Colab/Drive crashes | Never download the full archive; use `LS-SSDD-v1.0` (\~2.5 GB) first, then a 15–20 scene `xView3` subset. |
-| **Coarse EOS-04 resolution missing small boats** | Unfairly low recall | Explicitly scope product claims to $\ge 50\text{–}80\text{ m}$ commercial vessels; report length-stratified recall. |
-| **Port / oil rig false alarms** | Unusable alert fatigue | Combine buffered OSM/GSHHG coastline masks with GFW fixed-infrastructure points + Evidence-Trace tiering. |
-| **Moving-ship azimuth shift mismatch** | Compliant ships flagged dark | Apply anisotropic along-track matching ellipse ($\Delta x_{\text{az}}$) + dead-reckoning SOG/COG projection. |
-| **Scene data leakage during training** | Inflated fake accuracy | Enforce strict **scene-ID splits** (never random tile splits) so train and test come from separate geographic/temporal swaths. |
+| Component | Current value |
+|---|---|
+| Operating system | Windows |
+| IDE | Visual Studio Code |
+| Terminal | Command Prompt |
+| Python | 3.12.10 |
+| Virtual environment | .venv |
+| pytest | 9.2.0 |
+| Rasterio | 1.5.2 |
+| GDAL | 3.12.2 |
+| NumPy | 2.5.5 |
+| Git branch | main |
+
+Local repository:
+
+```text
+C:\Users\sumit\Projects\sagarwatch-sar
+```
+
+Remote repository:
+
+https://github.com/sumithreddy11/sagarwatch-sar
+
+Google Colab may be considered for future environmental model training if local computational resources are insufficient.
 
 ---
 
-## 11. Portfolio & README Presentation Guide
+## 15. Risks and Mitigation
 
-Structure the final GitHub repository `README.md` like an **iDEX / DRDO technical proposal**:
+| Risk | Mitigation |
+|---|---|
+| Incompatible raster products | Validate metadata and product documentation |
+| Missing observations | Preserve masks and report coverage limitations |
+| Cloud contamination | Use appropriate optical quality information |
+| Reference-data disagreement | Document reference limitations and uncertainty |
+| Dataset changes | Record source identifiers and checksums |
+| Excessive memory consumption | Measure resource usage and validate processing behavior |
+| Data leakage | Document independent training and evaluation partitions |
+| Dependency conflicts | Introduce dependencies incrementally |
+| Unsupported scientific claims | Require measured and reproducible results |
+| Scope drift | Require approval before roadmap changes |
 
-1. **Operational Problem & Indian Reference Context** (IOR choke points, monsoon cloud cover, EOS-04/NISAR open data).
-2. **System Architecture Diagram** (the 3-stage pipeline + Evidence-Trace schema).
-3. **Key Quantitative Results** (CA-CFAR vs. DL inshore/open-ocean table + False Alarms per $100\text{ km}^2$).
-4. **Visual Evidence Gallery** (side-by-side SAR crop, land mask, detection box, and Leaflet map screenshot over Visakhapatnam/Mumbai High).
-5. **Failure-Mode Analysis & Limitations** (honest discussion of sea-state clutter, resolution floor, and AIS coverage gaps).
-6. **Reproducibility & Attribution** (exact environment commands, Docker run instructions, and `"Powered by Global Fishing Watch."`).
+---
+
+## 16. Expected Final Deliverables
+
+- Version-controlled source code.
+- Environmental dataset provenance records.
+- Tested raster processing modules.
+- Environmental analysis methods.
+- Scientific evaluation results.
+- Environmental segmentation model.
+- Environmental visualization application.
+- Reproducible deployment configuration.
+- Technical architecture documentation.
+- Scientific research report.
+- Project demonstration instructions.
+
+---
+
+## 17. Migration from Specification v1.0
+
+The previous specification is preserved unchanged at:
+
+```text
+docs/archive/PROJECT_SPEC_v1.0.md
+```
+
+The archived specification is historical and is no longer the active development roadmap after approval and synchronization of version 2.0.
+
+Archive verification confirmed that the content matches the original committed specification after line-ending normalization.
+
+The following existing work is retained:
+
+- Repository history.
+- Development environment.
+- Configuration infrastructure.
+- Generic raster ingestion.
+- Generic numerical normalization.
+- Existing automated tests.
+- External optical raster validation.
+- Dataset provenance documentation.
+
+Shared data contracts and legacy project components require a civilian compatibility review.
+
+Original v1.0 acceptance criteria must not be represented as completed merely because the project scope has changed.
+
+The revised Phase 1 acceptance audit must be conducted separately.
+
+### 17.1 Preliminary Phase 1 Migration Audit
+
+| ID | Requirement | Preliminary status |
+|---|---|---|
+| P1-01 | Repository and environment | Prior evidence available |
+| P1-02 | Civilian data contract review | Pending |
+| P1-03 | Configuration management | Prior evidence available |
+| P1-04 | Raster ingestion and tiling | Prior evidence available |
+| P1-05 | Numerical normalization | Prior evidence available |
+| P1-06 | External optical integration | Prior evidence available |
+| P1-07 | Dataset provenance and Git exclusions | Prior evidence available |
+| P1-08 | Environmental dataset acquisition | Pending |
+| P1-09 | Environmental dataset validation | Pending |
+| P1-10 | Environmental visualization | Pending |
+| P1-11 | Final regression and synchronization | Pending |
+
+Six of eleven revised requirements have preliminary supporting evidence.
+
+This is not a final acceptance assessment or a measure of total engineering effort.
+
+---
+
+## 18. Definition of Done
+
+An implementation milestone is complete only when:
+
+- Its approved functional requirements are satisfied.
+- Relevant tests pass.
+- Regression results are recorded.
+- Known limitations are documented.
+- Changes are committed and synchronized.
+- No unverified scientific claims are introduced.
+
+The complete project is finished only when all five revised phase acceptance gates have been satisfied.
+
+---
+
+## 19. Specification Governance
+
+This document is the active engineering specification for the civilian SagarWatch-SAR project following migration approval and synchronization.
+
+Future changes require explicit approval and a documented revision history.
+
+| Version | Date | Description |
+|---|---|---|
+| 1.0 | See archived specification | Original engineering blueprint |
+| 2.0 | 2026-12-27 | Civilian environmental research scope and revised acceptance criteria |
+
+---
+
+End of specification.

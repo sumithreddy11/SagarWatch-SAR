@@ -1,23 +1,68 @@
+
 # SagarWatch-SAR — Project Status
 
 Last updated: 2026-12-27
 
-## Current Development Status
+## 1. Current Development Status
 
-- Specification: v1.0
-- Current phase: Phase 1 — Data and Scaffold
-- Last completed step: Step 27
-- Current step: Step 28 — Integration milestone documentation
-- Last verified synchronized checkpoint: 9b26e4b
-- Phase 1 acceptance: Not satisfied
+- Active specification: v2.0
+- Project category: Civilian environmental research
+- Current phase: Phase 1 — Data and Foundation
+- Last completed milestone: Step 28
+- Current milestone: Step 29 — Specification migration
+- Last synchronized Git checkpoint: 9e5964c
+- Phase 1 acceptance: Incomplete
+- Specification migration: In progress
 
-## Development Environment
+## 2. Project Objective
 
-| Component | Value |
+Develop a reproducible geospatial research platform for coastal
+environmental monitoring using optical and SAR satellite imagery.
+
+Primary research areas:
+
+- Surface water extent.
+- Coastal land-cover analysis.
+- Vegetation assessment.
+- Environmental change analysis.
+- Scientific evaluation.
+- Environmental visualization.
+
+## 3. Specification Management
+
+Active specification:
+
+    docs/PROJECT_SPEC.md
+
+Archived specification:
+
+    docs/archive/PROJECT_SPEC_v1.0.md
+
+The original specification has been preserved.
+
+Archive verification:
+
+| Property | Result |
+|---|---|
+| Archived file size | 19816 bytes |
+| Original Git content size | 19547 bytes |
+| Archive CRLF occurrences | 269 |
+| Git CRLF occurrences | 0 |
+| Normalized content comparison | Identical |
+| Specification v2.0 marker | Verified |
+| Git whitespace validation | Passed |
+
+The file size difference is attributable to Windows CRLF line endings.
+
+The archived specification is retained for historical reference.
+
+## 4. Development Environment
+
+| Component | Version or value |
 |---|---|
 | Operating system | Windows |
 | IDE | Visual Studio Code |
-| Terminal | Command Prompt (CMD) |
+| Terminal | Command Prompt |
 | Python | 3.12.10 |
 | Virtual environment | .venv |
 | pytest | 9.2.0 |
@@ -26,22 +71,23 @@ Last updated: 2026-12-27
 | NumPy | 2.5.5 |
 | Git branch | main |
 
-## Completed Components
+## 5. Existing Implemented Components
 
-### Project Foundation
+### 5.1 Project Foundation
 
-- Development environment configured.
-- Repository scaffold created.
-- Git and GitHub repositories configured.
-- Core dependencies installed.
-- Dependency compatibility verified.
-- Import smoke tests passed.
-- Original project specification preserved.
-- Git exclusions configured.
+- Repository scaffold.
+- Python virtual environment.
+- Dependency installation.
+- Import verification.
+- Git and GitHub configuration.
+- Raw dataset exclusions.
+- Project documentation.
 
-### Shared Data Contracts
+### 5.2 Shared Data Contracts
 
 File: shared/schemas.py
+
+Existing interfaces:
 
 - SensorType
 - SarSceneMeta
@@ -50,9 +96,20 @@ File: shared/schemas.py
 - ReviewStatus
 - EvidenceTrace
 
-### Configuration Management
+Status:
+
+Implemented under the previous specification.
+
+Civilian compatibility review remains pending.
+
+Legacy detection-related interfaces must not be extended
+for operational target detection or tracking.
+
+### 5.3 Configuration Management
 
 File: shared/config.py
+
+Existing interfaces:
 
 - SensorProfile
 - SensorRegistry
@@ -67,89 +124,99 @@ Configuration files:
 - configs/sensor_profiles.yaml
 - configs/thresholds.yaml
 
-### Raster Ingestion and Tiling
+Existing configuration validation tests have passed.
+
+Sensor profiles require review before use with new
+environmental research datasets.
+
+### 5.4 Raster Ingestion
 
 File: sar_core/tiler.py
+
+Existing interfaces:
 
 - RasterTile
 - axis_offsets()
 - generate_windows()
 - iter_raster_tiles()
 
-Implemented capabilities:
+Verified capabilities:
 
-- Windowed GeoTIFF reading.
-- Overlapping raster tiles.
+- Windowed raster reading.
+- Overlapping windows.
 - Partial edge tiles.
 - Multi-band raster support.
 - NoData mask preservation.
-- Window-specific affine transformations.
 - CRS preservation.
+- Window-specific affine transformations.
 - Generator-based incremental reading.
 
-### Raster Normalization
+### 5.5 Raster Normalization
 
 File: sar_core/normalization.py
+
+Existing interfaces:
 
 - InputUnits
 - normalize_raster()
 
-Implemented capabilities:
+Verified capabilities:
 
 - Explicit linear intensity and decibel input modes.
 - Linear intensity to decibel conversion.
 - Configurable decibel clipping.
-- Scaling to uint8 values between 0 and 255.
-- NoData mask preservation.
-- NaN and infinity masking.
+- uint8 scaling.
+- Existing mask preservation.
+- Non-finite value masking.
 - Negative linear intensity masking.
-- Zero intensity handling using epsilon.
 - Multi-band array support.
-- Input array preservation.
+- Non-mutating input processing.
 
-Numerical conversion does not constitute sensor-specific radiometric calibration.
+Numerical normalization is not equivalent to
+sensor-specific radiometric calibration.
 
-## Processing Configuration
+## 6. Existing Processing Configuration
 
 | Parameter | Value |
 |---|---:|
 | Tile size | 800 pixels |
-| Overlap | 128 pixels |
-| Stride | 672 pixels |
+| Tile overlap | 128 pixels |
+| Tile stride | 672 pixels |
 | Minimum normalization value | -25 dB |
 | Maximum normalization value | +5 dB |
 | Numerical epsilon | 1e-12 |
 | Normalized output range | 0–255 |
 
-## External Raster Validation
+These are existing implementation defaults.
 
-Completed: 2026-12-27
+Their scientific suitability for future environmental
+datasets has not yet been established.
 
-Validation report: docs/DATASET_VALIDATION.md
+## 7. External Raster Validation
 
-An external optical GeoTIFF was acquired from the public Rasterio test dataset.
+Validation report:
 
-| Parameter | Observed value |
+    docs/DATASET_VALIDATION.md
+
+| Property | Observed value |
 |---|---|
-| Filename | RGB.byte.tif |
-| Local directory | data/raw/validation/ |
-| File size | 1,745,956 bytes |
-| Raster format | GeoTIFF |
-| Width | 791 pixels |
-| Height | 718 pixels |
+| Dataset | RGB.byte.tif |
+| Provider | Rasterio project |
+| Format | GeoTIFF |
+| Local path | data/raw/validation/RGB.byte.tif |
+| File size | 1745956 bytes |
+| Width | 791 |
+| Height | 718 |
 | Bands | 3 |
 | Data type | uint8 |
 | CRS | EPSG:32618 |
 | NoData | 0 |
-| Total spatial pixels | 567,938 |
-| Total band-pixel values | 1,703,814 |
-| Valid band-pixel values | 1,148,458 |
-| Masked band-pixel values | 555,356 |
-| Valid fraction | 67.40% |
-| Masked fraction | 32.60% |
-| Minimum valid value | 1 |
-| Maximum valid value | 255 |
-| Mean valid value | 60.617016 |
+| Spatial pixels | 567938 |
+| Total band-pixel values | 1703814 |
+| Valid band-pixel values | 1148458 |
+| Masked band-pixel values | 555356 |
+| Valid percentage | 67.40% |
+| Masked percentage | 32.60% |
 
 SHA-256:
 
@@ -157,50 +224,23 @@ SHA-256:
 
 Verified:
 
-- External raster download.
-- GeoTIFF readability.
+- External dataset acquisition.
 - Metadata inspection.
-- CRS and affine metadata availability.
-- Masked pixel access.
-- Pixel statistics.
-- SHA-256 checksum generation.
-- Raw dataset Git exclusion.
-- Regression suite stability.
+- Pixel reading.
+- NoData mask handling.
+- File integrity.
+- Git exclusion.
+- Single-window raster integration.
+- Multi-band preservation.
+- Pixel consistency.
+- Spatial metadata preservation.
 
-## External Raster Integration Testing
+The sample is an optical software testing fixture.
 
-Completed: 2026-12-27
+It does not satisfy the scientific environmental
+dataset acquisition requirement.
 
-Test module: tests/test_external_raster.py
-
-Git checkpoint: 9b26e4b
-
-| Integration test | Result |
-|---|---|
-| Dataset properties | Passed |
-| Single-window reading | Passed |
-| Multi-band preservation | Passed |
-| Pixel consistency | Passed |
-| NoData preservation | Passed |
-| Spatial metadata preservation | Passed |
-
-Independent integration result:
-
-    6 passed in 0.65s
-
-The existing generic raster reader was successfully exercised against the external optical dataset.
-
-No production code or dependency changes were required.
-
-The external fixture remains excluded from Git. Integration tests are configured to skip when the fixture is unavailable.
-
-The missing-fixture behavior has not been independently tested.
-
-External multi-window integration remains unverified.
-
-## Verification Results
-
-Verification date: 2026-12-27
+## 8. Regression Test Baseline
 
 | Test module | Passed | Failed |
 |---|---:|---:|
@@ -217,47 +257,77 @@ Verification date: 2026-12-27
 |---|---|
 | Independent normalization | 12 passed in 0.55s |
 | Normalization regression | 63 passed in 0.86s |
-| Initial external raster validation | 63 passed in 0.81s |
+| Initial external validation | 63 passed in 0.81s |
 | Documentation consolidation | 63 passed in 0.76s |
-| Independent external integration | 6 passed in 0.65s |
-| Latest full regression | 69 passed in 0.94s |
+| External integration tests | 6 passed in 0.65s |
+| Integration regression | 69 passed in 0.94s |
+| Step 28 regression | 69 passed in 0.93s |
+| Step 29 preliminary regression | 69 passed in 1.14s |
 
-All recorded tests passed in the Windows Python 3.12.10 virtual environment.
+The Step 29 preliminary regression was executed before
+the revised specification was confirmed saved.
 
-## Original Phase 1 Acceptance Audit
+Final migration regression remains pending.
 
-Reference: Section 9 of docs/PROJECT_SPEC.md, version 1.0.
+The external fixture is optional.
 
-| Requirement | Status |
-|---|---|
-| Repository setup | Completed |
-| Shared data contracts | Completed |
-| Raster tiler | Completed |
-| Classical baseline | Pending |
-| Bhoonidhi access | Unverified |
-| GFW token activation | Unverified |
-| EOS-04 dataset acquisition | Pending |
-| LS-SSDD dataset acquisition | Pending |
-| EOS-04 metadata inspection | Pending |
-| Coastal quick-look validation | Pending |
+Expected result without the external fixture:
 
-Original requirements satisfied: 3 of 10.
+    63 passed, 6 skipped
 
-This count represents individually enumerated requirements, not development effort or overall project completion.
+This missing-fixture execution path has not been
+independently verified.
 
-Additional configuration, normalization, optical validation and integration testing do not replace the original acceptance criteria.
+## 9. Revised Phase 1 Acceptance Audit
 
-## Phase Status
+Reference: Section 9 of PROJECT_SPEC.md v2.0.
+
+| ID | Requirement | Status |
+|---|---|---|
+| P1-01 | Repository and development environment | Prior evidence available |
+| P1-02 | Civilian data contract compatibility | Pending |
+| P1-03 | Configuration management | Prior evidence available |
+| P1-04 | Raster ingestion and tiling | Prior evidence available |
+| P1-05 | Numerical normalization | Prior evidence available |
+| P1-06 | External optical integration | Prior evidence available |
+| P1-07 | Provenance and Git exclusions | Prior evidence available |
+| P1-08 | Environmental dataset acquisition | Pending |
+| P1-09 | Environmental dataset validation | Pending |
+| P1-10 | Environmental raster visualization | Pending |
+| P1-11 | Final regression and synchronization | Pending |
+
+Preliminary supporting evidence: 6 of 11 requirements.
+
+This count is not a measure of engineering effort.
+
+Final acceptance requires verification against the
+revised specification.
+
+## 10. Revised Phase Status
 
 | Phase | Status |
 |---|---|
-| Phase 1 — Data and Scaffold | Incomplete |
-| Phase 2 — Baseline and Ablations | Not started |
-| Phase 3 — DL Training and ONNX | Not started |
-| Phase 4 — AIS Fusion and Transfer | Not started |
-| Phase 5 — Serving and Packaging | Not started |
+| Phase 1 — Data and Foundation | In progress |
+| Phase 2 — Environmental Analysis | Not started |
+| Phase 3 — Machine Learning | Not started |
+| Phase 4 — Multi-Sensor Environmental Analysis | Not started |
+| Phase 5 — Deployment and Visualization | Not started |
 
-## Verified Git Checkpoints
+## 11. Candidate Research Datasets
+
+| Dataset | Intended application | Status |
+|---|---|---|
+| Sentinel-1 | Environmental SAR analysis | Proposed |
+| Sentinel-2 | Optical environmental analysis | Proposed |
+| Landsat | Long-term environmental changes | Proposed |
+| JRC Global Surface Water | Water reference data | Proposed |
+| ESA WorldCover | Land-cover reference data | Proposed |
+| Rasterio RGB.byte.tif | Software integration | Verified |
+
+Scientific dataset availability, licensing and
+product suitability require verification.
+
+## 12. Verified Git Checkpoints
 
 | Commit | Milestone |
 |---|---|
@@ -265,53 +335,75 @@ Additional configuration, normalization, optical validation and integration test
 | c4a670c | Windowed raster ingestion |
 | 46c025f | Raster ingestion documentation |
 | a10a9ad | Raster normalization implementation |
-| d5e9189 | Raster normalization synchronization |
-| 617b876 | External raster validation and provenance |
-| 3687c8d | Phase 1 status and handover consolidation |
-| 9b26e4b | External optical raster integration testing |
+| d5e9189 | Normalization synchronization |
+| 617b876 | External raster validation |
+| 3687c8d | Status and handover consolidation |
+| 9b26e4b | External optical integration testing |
+| 9e5964c | Integration milestone documentation |
 
-## Known Limitations
+The specification migration commit is pending.
 
-- Original raster ingestion unit tests use synthetic GeoTIFFs.
-- Normalization tests use synthetic numerical arrays.
-- External validation uses an optical raster.
+## 13. Known Limitations
+
+- Civilian schema compatibility review remains pending.
+- Scientific environmental datasets have not been acquired.
+- Real SAR product compatibility remains unverified.
+- Sensor-specific radiometric calibration is not implemented.
+- Existing normalization defaults require scientific review.
 - External integration covers a single window.
 - External multi-window integration remains unverified.
 - Missing-fixture skip behavior remains unverified.
-- Real SAR product metadata remains unverified.
-- Sensor-specific radiometric calibration is not implemented.
-- Source radiometric units must be verified.
 - Edge tiles are not padded.
 - Peak memory consumption has not been benchmarked.
 - Cross-record referential integrity is not implemented.
-- Scientific detection performance has not been evaluated.
-- Original Phase 1 acceptance criteria remain unsatisfied.
+- Environmental classification methods are not implemented.
+- Scientific accuracy has not been evaluated.
 
-## Current Development Boundary
+## 14. Current Development Scope
 
-The original specification remains unchanged.
+The approved project direction is civilian environmental research.
 
-Current assisted development is limited to general-purpose software engineering, civilian raster analysis, testing, documentation and reproducibility.
+All new development must comply with PROJECT_SPEC.md v2.0.
 
-Operational military detection, tracking and surveillance capabilities remain outside the current assisted implementation scope.
+Military target detection, vessel tracking, operational
+surveillance and tactical alerting are excluded.
 
-No original requirement is considered satisfied by an unrelated substitute.
+The previous specification remains archived.
 
-## Next Milestone
+No original v1.0 requirement is retroactively considered
+completed because of the scope revision.
 
-- Synchronize the external integration milestone documentation.
-- Verify the 69-test regression baseline.
-- Preserve the original specification.
-- Obtain approval for subsequent development scope.
+## 15. Next Milestones
 
-## Development Constraints
+### Step 29 — Complete Specification Migration
 
-- Preserve docs/PROJECT_SPEC.md.
-- Do not silently modify the roadmap.
+- Synchronize PROJECT_STATUS.md.
+- Synchronize HANDOVER.md.
+- Run final regression tests.
+- Verify staged documentation.
+- Commit specification migration.
+- Push to GitHub.
+- Verify repository synchronization.
+
+### Step 30 — Civilian Data Contract Review
+
+- Inspect existing shared schemas.
+- Identify reusable environmental interfaces.
+- Identify incompatible legacy interfaces.
+- Propose civilian-compatible data contracts.
+- Preserve verified behavior where appropriate.
+- Obtain approval before implementation.
+
+## 16. Development Constraints
+
+- Follow PROJECT_SPEC.md v2.0.
+- Preserve the archived original specification.
 - Implement one approved module at a time.
+- Provide complete replacement files.
 - Test before committing.
-- Use Windows and VS Code CMD.
-- Use Python 3.12.10 in .venv.
+- Use Windows VS Code CMD.
+- Maintain Python 3.12.10 and .venv.
 - Never commit credentials or large datasets.
-- Never fabricate experimental or performance results.
-- Never claim unverified acceptance milestones.
+- Never fabricate scientific results.
+- Never declare a phase complete without verification.
+- Obtain approval before changing project scope.
