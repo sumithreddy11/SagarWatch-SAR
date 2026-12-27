@@ -1,0 +1,38 @@
+
+# SagarWatch-SAR sensor registry
+# Actual scene properties must be verified from source metadata.
+
+schema_version: "1.0"
+
+sensors:
+
+  sentinel_1:
+    name: "Sentinel-1"
+    agency: "ESA"
+    radar_band: "C"
+    product_types:
+      - "GRD"
+    supported_polarizations:
+      - "VV"
+      - "VH"
+      - "HH"
+      - "HV"
+
+  eos_04:
+    name: "EOS-04"
+    agency: "ISRO"
+    radar_band: "C"
+    product_modes:
+      - "MRS"
+      - "CRS"
+    supported_polarizations:
+      - "HH"
+      - "HV"
+
+  nisar:
+    name: "NISAR"
+    agency: "NASA-ISRO"
+    radar_band: "S"
+    product_types:
+      - "L2-GCOV"
+    supported_polarizations: null
