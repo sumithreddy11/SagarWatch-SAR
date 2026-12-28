@@ -16,7 +16,8 @@ Last updated: 2026-12-27
   - Streaming SHA-256 verification module in `shared/integrity.py` closing the syntax-only checksum gap.
   - Version-controlled manifest structure in `data/manifests/` (`README.md`, `rgb_byte_fixture.json` validated via `RasterDatasetMeta` and matching local SHA-256 `d7cbe932...`).
 - Latest verified regression: **315 passed in 14.86s** (`.venv\Scripts\python.exe -m pytest tests -q`, Windows Python 3.12.10, 0 failures).
-- Phase 5 audit (`docs/ACCEPTANCE_AUDIT.md`): local HTTP API (`/health`, `/api/v1/sensors`, `/api/v1/results`, `/api/v1/results/chilika-cross-sensor-s1rtc-s2l2a`) probed HTTP 200; `docker` CLI not installed locally, so clean-container Docker build/run and remote GitHub Actions CI verification remain the only open Phase 5 items.
+- Cross-date ML evaluation (`scripts/run_ml_cross_date_eval.py`, `docs/evidence/ml_cross_date_eval.json`): trained on March 2024, frozen/reloaded (`exact_match=True`), evaluated on December 2024 (`4,190,708` px) vs `SCL==6` pseudo-labels: Classical NDWI `IoU=0.9887` vs Frozen ML `IoU=0.9839`.
+- Phase 5 audit (`docs/ACCEPTANCE_AUDIT.md`): persistent API entrypoint (`python -m api.service`) and CI Docker API smoke test added; `docker` CLI absent locally and private-repo GitHub Actions run `52222414983` returned 404 unauthenticated.
 - Phase 4 real-data multi-temporal validation (`environmental_analysis/temporal.py`, `scripts/run_phase4_temporal.py`):
   - Observations: `S2A_45QTB_20240302_0_L2A` (pre-monsoon, 5 bands = `845,767,467` bytes, `0.011526%` cloud) -> `S2A_45QTB_20241227_0_L2A` (post-monsoon, `0.009715%` cloud) over Chilika Lagoon (`2048x2048`, `EPSG:32645`).
   - All 10 SHA-256 checksums, CRS, affine transforms, and radiometric metadata (`scale=0.0001`, `offset=-0.1`) verified. Upstream Copernicus Sentinel Data open-access terms noted vs Earth Search STAC `license='proprietary'` tag.

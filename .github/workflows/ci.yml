@@ -30,3 +30,10 @@ jobs:
         run: docker build -t sagarwatch-sar:ci .
       - name: Smoke test container pipeline
         run: docker run --rm sagarwatch-sar:ci
+      - name: Smoke test containerized API endpoints
+        run: |
+          docker run -d --name sw-api -p 8000:8000 sagarwatch-sar:ci python -m api.service --host 0.0.0.0 --port 8000
+          sleep 2
+          curl -sf http://127.0.0.1:8000/health
+          curl -sf http://127.0.0.1:8000/api/v1/results
+          docker rm -f sw-api

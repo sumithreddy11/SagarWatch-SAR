@@ -1,0 +1,35 @@
+{
+  "experiment": "cross_date_ml_evaluation",
+  "train_scene": "S2A_45QTB_20240302_0_L2A",
+  "test_scene": "S2A_45QTB_20241227_0_L2A",
+  "reference_label_type": "SCL==6_pseudo_label_NOT_ground_truth",
+  "reload_prediction_exact_match": true,
+  "train_stats": {
+    "train_pixels": 2513994.0,
+    "train_bce_loss": 0.0493600719149277
+  },
+  "test_classical_ndwi_vs_scl_pseudo": {
+    "iou": 0.9887,
+    "f1": 0.9943,
+    "confusion_tp_fp_fn_tn": [
+      2775469,
+      18028,
+      13731,
+      1383480
+    ],
+    "evaluated_pixels": 4190708,
+    "excluded_pixels": 3596
+  },
+  "test_frozen_ml_vs_scl_pseudo": {
+    "iou": 0.9839,
+    "f1": 0.9919,
+    "confusion_tp_fp_fn_tn": [
+      2766989,
+      22985,
+      22211,
+      1378523
+    ],
+    "evaluated_pixels": 4190708,
+    "excluded_pixels": 3596
+  }
+}

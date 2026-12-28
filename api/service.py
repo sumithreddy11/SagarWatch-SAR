@@ -95,3 +95,25 @@ def create_http_server(
             return
 
     return ThreadingHTTPServer((host, port), _Handler)
+
+
+def main() -> None:
+    import argparse
+
+    parser = argparse.ArgumentParser(description="Start SagarWatch-SAR REST API server")
+    parser.add_argument("--host", default="0.0.0.0")
+    parser.add_argument("--port", type=int, default=8000)
+    parser.add_argument("--results-dir", default="outputs/pipeline/results")
+    args = parser.parse_args()
+
+    service = ApiService(results_store=ResultsStore(args.results_dir))
+    server = create_http_server(service, host=args.host, port=args.port)
+    print(f"SagarWatch-SAR API listening on http://{args.host}:{args.port}")
+    try:
+        server.serve_forever()
+    except KeyboardInterrupt:
+        server.shutdown()
+
+
+if __name__ == "__main__":
+    main()
