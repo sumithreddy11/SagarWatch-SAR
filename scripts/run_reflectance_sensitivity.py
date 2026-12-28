@@ -1,5 +1,6 @@
 """Run Sentinel-2 BOA reflectance sensitivity analysis on Chilika Lagoon dates."""
 
+import json
 from pathlib import Path
 
 from api.reporting import write_reports
@@ -13,12 +14,23 @@ from environmental_analysis.temporal import (
 
 def main() -> None:
     raw_root = Path("data/raw/environmental")
+    manifest_root = Path("data/manifests")
     out_dir = Path("outputs/pipeline")
+    t1_id = "S2A_45QTB_20240302_0_L2A"
+    t2_id = "S2A_45QTB_20241227_0_L2A"
+
+    stac1 = json.loads((manifest_root / f"{t1_id}_stac.json").read_text(encoding="utf-8"))
+    stac2 = json.loads((manifest_root / f"{t2_id}_stac.json").read_text(encoding="utf-8"))
+    boa1 = stac1["properties"].get("earthsearch:boa_offset_applied")
+    boa2 = stac2["properties"].get("earthsearch:boa_offset_applied")
+    scale1 = float(stac1["assets"]["green"]["raster:bands"][0].get("scale", 0.0001))
+    scale2 = float(stac2["assets"]["green"]["raster:bands"][0].get("scale", 0.0001))
+
     b1, scl1, transform, crs = read_aligned_sentinel2_window(
-        raw_root / "S2A_45QTB_20240302_0_L2A", col_off=7168, row_off=6144, size=2048
+        raw_root / t1_id, col_off=7168, row_off=6144, size=2048
     )
     b2, scl2, _, _ = read_aligned_sentinel2_window(
-        raw_root / "S2A_45QTB_20241227_0_L2A", col_off=7168, row_off=6144, size=2048
+        raw_root / t2_id, col_off=7168, row_off=6144, size=2048
     )
     v1 = (b1["B03"] > 0) & (b1["B08"] > 0)
     v2 = (b2["B03"] > 0) & (b2["B08"] > 0)
@@ -28,9 +40,9 @@ def main() -> None:
         b1["B03"],
         b1["B08"],
         valid_mask=common,
-        scale=0.0001,
-        offset=0.0,
-        boa_offset_applied=True,
+        scale=scale1,
+        offset=0.0 if boa1 else float(stac1["assets"]["green"]["raster:bands"][0].get("offset", 0.0)),
+        boa_offset_applied=boa1,
         transform=transform,
         crs=crs,
     )
@@ -38,9 +50,9 @@ def main() -> None:
         b2["B03"],
         b2["B08"],
         valid_mask=common,
-        scale=0.0001,
-        offset=0.0,
-        boa_offset_applied=True,
+        scale=scale2,
+        offset=0.0 if boa2 else float(stac2["assets"]["green"]["raster:bands"][0].get("offset", 0.0)),
+        boa_offset_applied=boa2,
         transform=transform,
         crs=crs,
     )

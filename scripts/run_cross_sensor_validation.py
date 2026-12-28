@@ -140,6 +140,16 @@ def run_cross_sensor_validation(
             "sar_vs_optical_precision": round(cross_metrics.precision or 0.0, 4),
             "sar_vs_optical_recall": round(cross_metrics.recall or 0.0, 4),
             "sar_vs_optical_kappa": round(cross_metrics.cohens_kappa or 0.0, 4),
+            "confusion_tp_fp_fn_tn": [
+                cross_metrics.tp,
+                cross_metrics.fp,
+                cross_metrics.fn,
+                cross_metrics.tn,
+            ],
+            "evaluated_and_excluded_pixels": [
+                cross_metrics.evaluated_pixels,
+                cross_metrics.excluded_pixels,
+            ],
         },
         artifacts=[p_sar.name, p_diff.name],
         limitations=[

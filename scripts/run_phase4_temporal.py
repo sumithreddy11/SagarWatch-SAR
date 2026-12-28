@@ -10,8 +10,8 @@ from api.reporting import write_reports
 from api.store import ResultsStore
 from environmental_analysis.temporal import (
     SCL_WATER_CLASS,
-    apply_radiometric_calibration,
     compare_bitemporal_observations,
+    convert_sentinel2_dn_to_reflectance,
     read_aligned_sentinel2_window,
     verify_raster_pair_alignment,
 )
@@ -57,9 +57,10 @@ def run_phase4_temporal(
     rb_t1 = stac_t1["assets"]["green"]["raster:bands"][0]
     rb_t2 = stac_t2["assets"]["green"]["raster:bands"][0]
     scale = float(rb_t1.get("scale", 0.0001))
-    offset = float(rb_t1.get("offset", -0.1))
-    if scale != float(rb_t2.get("scale", 0.0001)) or offset != float(rb_t2.get("offset", -0.1)):
-        raise ValueError("Radiometric scale/offset mismatch between acquisitions")
+    boa_applied_t1 = stac_t1["properties"].get("earthsearch:boa_offset_applied")
+    boa_applied_t2 = stac_t2["properties"].get("earthsearch:boa_offset_applied")
+    offset_t1 = 0.0 if boa_applied_t1 else float(rb_t1.get("offset", 0.0))
+    offset_t2 = 0.0 if boa_applied_t2 else float(rb_t2.get("offset", 0.0))
 
     def _run():
         bands_t1, scl_t1, transform, crs = read_aligned_sentinel2_window(
@@ -68,8 +69,12 @@ def run_phase4_temporal(
         bands_t2, scl_t2, _, _ = read_aligned_sentinel2_window(
             dir_t2, col_off=col_off, row_off=row_off, size=window_size
         )
-        cal_t1 = apply_radiometric_calibration(bands_t1["B03"], scale=scale, offset=offset)
-        cal_t2 = apply_radiometric_calibration(bands_t2["B03"], scale=scale, offset=offset)
+        cal_t1 = convert_sentinel2_dn_to_reflectance(
+            bands_t1["B03"], scale=scale, offset=offset_t1, boa_offset_applied=boa_applied_t1
+        )
+        cal_t2 = convert_sentinel2_dn_to_reflectance(
+            bands_t2["B03"], scale=scale, offset=offset_t2, boa_offset_applied=boa_applied_t2
+        )
         metrics, w1, w2, ndvi1, ndvi2, common = compare_bitemporal_observations(
             bands_t1, scl_t1, bands_t2, scl_t2, transform=transform, crs=crs
         )
@@ -138,7 +143,8 @@ def run_phase4_temporal(
             "crs": crs,
             "window_dimensions": f"{window_size}x{window_size}",
             "radiometric_scale": scale,
-            "radiometric_offset": offset,
+            "t1_boa_offset_applied": boa_applied_t1,
+            "t2_boa_offset_applied": boa_applied_t2,
             "t1_b03_negative_boa_fraction": round(cal_t1.negative_reflectance_fraction, 4),
             "t2_b03_negative_boa_fraction": round(cal_t2.negative_reflectance_fraction, 4),
             "common_valid_fraction": round(metrics.common_valid_fraction, 4),
@@ -162,13 +168,17 @@ def run_phase4_temporal(
             "t2_ndwi_vs_scl_f1": round(eval_t2.f1 or 0.0, 4),
             "temporal_water_agreement_iou": round(metrics.water_change.agreement_metrics.iou or 0.0, 4),
             "temporal_water_kappa": round(metrics.water_change.agreement_metrics.cohens_kappa or 0.0, 4),
+            "t1_vs_scl_confusion_tp_fp_fn_tn": [eval_t1.tp, eval_t1.fp, eval_t1.fn, eval_t1.tn],
+            "t1_vs_scl_evaluated_excluded": [eval_t1.evaluated_pixels, eval_t1.excluded_pixels],
+            "t2_vs_scl_confusion_tp_fp_fn_tn": [eval_t2.tp, eval_t2.fp, eval_t2.fn, eval_t2.tn],
+            "t2_vs_scl_evaluated_excluded": [eval_t2.evaluated_pixels, eval_t2.excluded_pixels],
         },
         artifacts=[p_rgb1.name, p_rgb2.name, p_chg.name],
         limitations=[
             "Same-sensor optical temporal experiment (Sentinel-2 L2A -> Sentinel-2 L2A); does NOT establish cross-sensor SAR-optical validation.",
             "Earth Search STAC reports collection license='proprietary', whereas upstream Copernicus Sentinel Data Legal Notice grants free, full, and open access; verify upstream terms before redistribution.",
-            f"Sentinel-2 PB 04.00+ offset={offset} produces negative BOA reflectance over dark water ({round(cal_t1.negative_reflectance_fraction*100,1)}% at t1, {round(cal_t2.negative_reflectance_fraction*100,1)}% at t2); NDWI/NDVI were computed on unshifted DN (>0) to prevent negative-denominator sign inversion.",
-            "SCL (20m) was upsampled to 10m via nearest-neighbour; shallow turbid coastal shoreline pixels carry Sen2Cor classification uncertainty.",
+            "Both STAC manifests report earthsearch:boa_offset_applied=True; metadata-aware conversion (DN * 0.0001) avoids duplicate offset subtraction.",
+            "SCL (20m) was upsampled to 10m via nearest-neighbour; SCL==6 agreement is internal Sen2Cor product-level agreement, not independent ground-truth accuracy.",
         ],
     )
 
