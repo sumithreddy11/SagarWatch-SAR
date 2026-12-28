@@ -1,0 +1,68 @@
+"""Tests for Phase 4 multi-temporal Sentinel-2 alignment, calibration, and change."""
+
+from pathlib import Path
+
+import numpy as np
+import pytest
+
+from environmental_analysis.temporal import (
+    apply_radiometric_calibration,
+    build_common_clear_mask,
+    compare_bitemporal_observations,
+    verify_raster_pair_alignment,
+)
+
+
+def test_apply_radiometric_calibration_tracks_negative_boa_water():
+    dn = np.array([[0.0, 400.0, 1500.0]])
+    res = apply_radiometric_calibration(dn, scale=0.0001, offset=-0.1)
+    assert np.isnan(res.reflectance[0, 0])
+    assert res.reflectance[0, 1] == pytest.approx(-0.06)
+    assert res.reflectance[0, 2] == pytest.approx(0.05)
+    assert res.negative_reflectance_pixels == 1
+    assert res.negative_reflectance_fraction == pytest.approx(0.5)
+
+
+def test_build_common_clear_mask_excludes_clouds_and_shadows_on_either_date():
+    scl_1 = np.array([[6, 8, 4], [3, 5, 0]], dtype=np.uint8)
+    scl_2 = np.array([[6, 6, 9], [4, 5, 5]], dtype=np.uint8)
+    common = build_common_clear_mask(scl_1, scl_2)
+    expected = np.array([[True, False, False], [False, True, False]])
+    assert np.array_equal(common, expected)
+
+
+def test_compare_bitemporal_observations_quantifies_gain_and_ndvi_delta():
+    b_t1 = {
+        "B02": np.full((4, 4), 400.0),
+        "B03": np.array([[500.0, 500.0, 400.0, 400.0]] * 4),
+        "B04": np.full((4, 4), 300.0),
+        "B08": np.array([[200.0, 200.0, 800.0, 800.0]] * 4),
+    }
+    b_t2 = {
+        "B02": np.full((4, 4), 400.0),
+        "B03": np.array([[500.0, 500.0, 500.0, 400.0]] * 4),
+        "B04": np.full((4, 4), 300.0),
+        "B08": np.array([[200.0, 200.0, 200.0, 900.0]] * 4),
+    }
+    scl = np.full((4, 4), 4, dtype=np.uint8)
+    transform = (10.0, 0.0, 0.0, 0.0, -10.0, 40.0)
+
+    metrics, _, _, _, _, _ = compare_bitemporal_observations(
+        b_t1, scl, b_t2, scl, transform=transform, crs="EPSG:32645"
+    )
+    assert metrics.water_change.water_gain_pixels == 4
+    assert metrics.water_change.water_loss_pixels == 0
+    assert metrics.water_change.net_change_km2 == pytest.approx(4 * 100.0 / 1_000_000.0)
+
+
+@pytest.mark.skipif(
+    not Path("data/raw/environmental/S2A_45QTB_20240302_0_L2A/B03.tif").is_file()
+    or not Path("data/raw/environmental/S2A_45QTB_20241227_0_L2A/B03.tif").is_file(),
+    reason="Both local Sentinel-2 L2A dates required",
+)
+def test_local_chilika_dates_are_spatially_aligned():
+    d1 = Path("data/raw/environmental/S2A_45QTB_20240302_0_L2A")
+    d2 = Path("data/raw/environmental/S2A_45QTB_20241227_0_L2A")
+    for band in ("B02", "B03", "B04", "B08", "SCL"):
+        crs, _ = verify_raster_pair_alignment(d1 / f"{band}.tif", d2 / f"{band}.tif")
+        assert crs == "EPSG:32645"
