@@ -17,7 +17,7 @@ Last updated: 2026-12-27
   - Version-controlled manifest structure in `data/manifests/` (`README.md`, `rgb_byte_fixture.json` validated via `RasterDatasetMeta` and matching local SHA-256 `d7cbe932...`).
 - Latest verified regression: **315 passed in 14.86s** (`.venv\Scripts\python.exe -m pytest tests -q`, Windows Python 3.12.10, 0 failures).
 - Cross-date ML evaluation (`scripts/run_ml_cross_date_eval.py`, `docs/evidence/ml_cross_date_eval.json`): trained on March 2024, frozen/reloaded (`exact_match=True`), evaluated on December 2024 (`4,190,708` px) vs `SCL==6` pseudo-labels: Classical NDWI `IoU=0.9887` vs Frozen ML `IoU=0.9839`.
-- Phase 5 audit (`docs/ACCEPTANCE_AUDIT.md`): added `libexpat1` + build-time geospatial import check to `Dockerfile` to fix `libexpat.so.1` in `python:3.12-slim`; awaiting GitHub Actions `docker-smoke` verification.
+- Phase 5 audit (`docs/ACCEPTANCE_AUDIT.md`): **Accepted** — GitHub Actions CI verified on `d382315` (Push `52224955042`, PR `52224961703`, all 4 jobs green including Docker build, container pipeline, and API JSON smoke tests). Ready for user-approved merge into `main`.
 - Phase 4 real-data multi-temporal validation (`environmental_analysis/temporal.py`, `scripts/run_phase4_temporal.py`):
   - Observations: `S2A_45QTB_20240302_0_L2A` (pre-monsoon, 5 bands = `845,767,467` bytes, `0.011526%` cloud) -> `S2A_45QTB_20241227_0_L2A` (post-monsoon, `0.009715%` cloud) over Chilika Lagoon (`2048x2048`, `EPSG:32645`).
   - All 10 SHA-256 checksums, CRS, affine transforms, and radiometric metadata (`scale=0.0001`, `offset=-0.1`) verified. Upstream Copernicus Sentinel Data open-access terms noted vs Earth Search STAC `license='proprietary'` tag.
