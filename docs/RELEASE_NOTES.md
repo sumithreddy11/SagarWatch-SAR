@@ -19,4 +19,4 @@ python -m api.service --host 127.0.0.1 --port 8000
 ## Remaining Limitations
 
 - `SCL == 6` comparisons and cross-sensor SAR–optical agreement (`IoU=0.9143`) do not substitute for independent ground-truth accuracy.
-- `docker` CLI is absent on the local Windows host; GitHub Actions run `52223144934` returned HTTP 404 unauthenticated (private repository).
+- GitHub Actions CI verified on commit `d382315` (Push `52224955042`, PR `52224961703`: all 4 jobs passed, including Docker build, container pipeline, and API smoke tests). `docker` CLI remains absent on the local Windows host.
