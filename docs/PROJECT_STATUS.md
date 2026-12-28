@@ -12,7 +12,8 @@ Last updated: 2026-12-27
 - Current branch: `chore/spec-kit-adoption` (`main` / `origin/main` at `5d8cad3`)
 - Verified regression: **315 passed in 14.86s** (0 failed, 0 skipped; +1 Sentinel-1 RTC integration test)
 - Cross-sensor SAR–optical validation (`outputs/pipeline/chilika-cross-sensor-s1rtc-s2l2a_report.md`): compared Planetary Computer Sentinel-1 **RTC** (`2024-12-20`, `VV` linear `gamma0`, NOT raw GRD; Otsu `-12.463 dB`, `285.3814 km²`) against Sentinel-2 L2A (`2024-12-27`, `NDWI > 0`, `279.3497 km²`) over Chilika Lagoon (`2048x2048`, `EPSG:32645`, 7-day gap): `IoU=0.9143`, `F1=0.9552`, `Kappa=0.8627`.
-- Remaining open scope: Docker/clean-environment deployment verification and CI workflow run on GitHub Actions remain pending for Phase 5 final exit gate.
+- Phase 1–4 acceptance: **Verified** (`docs/ACCEPTANCE_AUDIT.md`).
+- Phase 5 acceptance: **Partially verified** — `ResultsStore`, stdlib REST API (HTTP 200 probed), Markdown/HTML reports, `Dockerfile`, and `.github/workflows/ci.yml` verified locally; clean-environment Docker build/run (`docker` CLI absent locally) and remote GitHub Actions CI run remain pending.
 - Phase 1–4 optical acceptance: Phase 1 (11/11), Phase 2–3 baseline, and Phase 4 same-sensor bi-temporal validation verified (`water_area_t1_km2=278.2099`, `water_area_t2_km2=279.229`, `net_water_change_km2=+1.0191`, `ndvi_mean_delta=-0.051`, `t1_ndwi_vs_scl_iou=0.9904`, `t2_ndwi_vs_scl_iou=0.989`, `temporal_water_agreement_iou=0.9912`)
 - Remaining open scope: Cross-sensor SAR-optical comparison (Phase 4 multi-sensor gate) remains pending real Sentinel-1 GRD SAR acquisition; this same-sensor optical experiment does NOT establish cross-sensor validation
 

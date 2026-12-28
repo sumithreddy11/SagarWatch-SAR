@@ -16,9 +16,7 @@ Last updated: 2026-12-27
   - Streaming SHA-256 verification module in `shared/integrity.py` closing the syntax-only checksum gap.
   - Version-controlled manifest structure in `data/manifests/` (`README.md`, `rgb_byte_fixture.json` validated via `RasterDatasetMeta` and matching local SHA-256 `d7cbe932...`).
 - Latest verified regression: **315 passed in 14.86s** (`.venv\Scripts\python.exe -m pytest tests -q`, Windows Python 3.12.10, 0 failures).
-- Cross-sensor SAR–optical validation (`scripts/acquire_sentinel1_rtc.py`, `scripts/run_cross_sensor_validation.py`):
-  - Acquired Planetary Computer Sentinel-1 **RTC** (`S1A_IW_GRDH_1SDV_20241220T001401_20241220T001426_057068_0703B1_rtc`, `VV.tif`, `1,848,858,307` bytes, `CC-BY-4.0`, `EPSG:32645`, `float32`, `nodata=-32768.0`, SHA-256 `912958ffe84d171e48fa46d3b982b561ded2fd195967adaef0f1bf2a5eb95e98`, SAS token excluded).
-  - Compared against Sentinel-2 L2A (`2024-12-27`, 7-day gap) over Chilika Lagoon (`2048x2048`): `sar_water_area_km2=285.3814`, `optical_water_area_km2=279.3497`, `sar_vs_optical_iou=0.9143`, `f1=0.9552`, `kappa=0.8627`.
+- Phase 5 audit (`docs/ACCEPTANCE_AUDIT.md`): local HTTP API (`/health`, `/api/v1/sensors`, `/api/v1/results`, `/api/v1/results/chilika-cross-sensor-s1rtc-s2l2a`) probed HTTP 200; `docker` CLI not installed locally, so clean-container Docker build/run and remote GitHub Actions CI verification remain the only open Phase 5 items.
 - Phase 4 real-data multi-temporal validation (`environmental_analysis/temporal.py`, `scripts/run_phase4_temporal.py`):
   - Observations: `S2A_45QTB_20240302_0_L2A` (pre-monsoon, 5 bands = `845,767,467` bytes, `0.011526%` cloud) -> `S2A_45QTB_20241227_0_L2A` (post-monsoon, `0.009715%` cloud) over Chilika Lagoon (`2048x2048`, `EPSG:32645`).
   - All 10 SHA-256 checksums, CRS, affine transforms, and radiometric metadata (`scale=0.0001`, `offset=-0.1`) verified. Upstream Copernicus Sentinel Data open-access terms noted vs Earth Search STAC `license='proprietary'` tag.
