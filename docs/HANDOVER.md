@@ -2,6 +2,30 @@
 
 Last updated: 2026-12-27
 
+## 0. Resume capsule — read this first
+
+- Active roadmap: `docs/PROJECT_SPEC.md` **v2.0**, civilian coastal environmental research. Version 1.0 is archival only.
+- Current phase: Phase 1 — Data and Foundation.
+- Completed checkpoints:
+  - `dd4a9c0`: Civilian v2.0 specification migration.
+  - `d19701e`: Environmental schemas and robust NoData validation.
+  - `5d8cad3`: Step 30 documentation synchronization (`main` and `origin/main`).
+  - `73d93f2`: Spec Kit 1.5.1 adoption and constitution v1.0.0 (`chore/spec-kit-adoption`).
+- Step 31 implementation (`specs/001-env-dataset-prep`, **uncommitted** on `chore/spec-kit-adoption`):
+  - Backward-compatible SAR + optical `SensorProfile` validation in `shared/config.py` + `configs/environmental_sensor_profiles.yaml` (legacy `configs/sensor_profiles.yaml` and `tests/test_config.py` untouched).
+  - Streaming SHA-256 verification module in `shared/integrity.py` closing the syntax-only checksum gap.
+  - Version-controlled manifest structure in `data/manifests/` (`README.md`, `rgb_byte_fixture.json` validated via `RasterDatasetMeta` and matching local SHA-256 `d7cbe932...`).
+- Latest verified regression: **315 passed in 14.86s** (`.venv\Scripts\python.exe -m pytest tests -q`, Windows Python 3.12.10, 0 failures).
+- Cross-date ML evaluation (`scripts/run_ml_cross_date_eval.py`, `docs/evidence/ml_cross_date_eval.json`): trained on March 2024, frozen/reloaded (`exact_match=True`), evaluated on December 2024 (`4,190,708` px) vs `SCL==6` pseudo-labels: Classical NDWI `IoU=0.9887` vs Frozen ML `IoU=0.9839`.
+- Phase 5 audit (`docs/ACCEPTANCE_AUDIT.md`): added `libexpat1` + build-time geospatial import check to `Dockerfile` to fix `libexpat.so.1` in `python:3.12-slim`; awaiting GitHub Actions `docker-smoke` verification.
+- Phase 4 real-data multi-temporal validation (`environmental_analysis/temporal.py`, `scripts/run_phase4_temporal.py`):
+  - Observations: `S2A_45QTB_20240302_0_L2A` (pre-monsoon, 5 bands = `845,767,467` bytes, `0.011526%` cloud) -> `S2A_45QTB_20241227_0_L2A` (post-monsoon, `0.009715%` cloud) over Chilika Lagoon (`2048x2048`, `EPSG:32645`).
+  - All 10 SHA-256 checksums, CRS, affine transforms, and radiometric metadata (`scale=0.0001`, `offset=-0.1`) verified. Upstream Copernicus Sentinel Data open-access terms noted vs Earth Search STAC `license='proprietary'` tag.
+  - PB 04.00+ `offset=-0.1` yields negative BOA reflectance over dark water (`90.46%` at t1, `87.22%` at t2); NDWI/NDVI computed on unshifted DN (`>0`) to avoid negative-denominator sign inversion.
+  - Results (`common_valid_fraction=0.9983`): `water_area_t1_km2=278.2099`, `water_area_t2_km2=279.229`, `net_water_change_km2=+1.0191` (`gain=1.7409`, `loss=0.7218`), `ndvi_mean_t1=0.0765`, `ndvi_mean_t2=0.0255` (`delta=-0.051`), `t1_ndwi_vs_scl_iou=0.9904`, `t2_ndwi_vs_scl_iou=0.989`, `temporal_water_agreement_iou=0.9912`, `elapsed_seconds=4.0537`, `peak_python_memory_mb=595.863`.
+  - Reports & change map generated under `outputs/pipeline/sentinel2-chilika-temporal-2024_report.html` / `.md`.
+- Remaining open work: Acquire a real Sentinel-1 GRD SAR scene to execute cross-sensor SAR-optical validation (not established by this same-sensor optical temporal experiment).
+
 ## 1. Project Identity
 
 Project: SagarWatch-SAR

@@ -7,11 +7,15 @@ Last updated: 2026-12-27
 - Active specification: v2.0
 - Project category: Civilian environmental research
 - Current phase: Phase 1 — Data and Foundation
-- Last completed milestone: Step 29 — Specification migration
-- Current milestone: Step 30.11 — Documentation synchronization
-- Implementation checkpoint: d19701e
-- Phase 1 acceptance: Incomplete
-- Specification migration: Completed (dd4a9c0)
+- Last completed milestones: Step 29 (`dd4a9c0`), Step 30 (`d19701e` + `5d8cad3`), Spec Kit adoption & constitution v1.0.0 (`73d93f2`)
+- Current milestone: Phase 4 real-data multi-temporal optical validation completed (`S2A_45QTB_20240302_0_L2A` -> `S2A_45QTB_20241227_0_L2A`, Chilika Lagoon, Odisha)
+- Current branch: `chore/spec-kit-adoption` (`main` / `origin/main` at `5d8cad3`)
+- Verified regression: **315 passed in 14.86s** (0 failed, 0 skipped; +1 Sentinel-1 RTC integration test)
+- Cross-sensor SAR–optical validation (`outputs/pipeline/chilika-cross-sensor-s1rtc-s2l2a_report.md`): compared Planetary Computer Sentinel-1 **RTC** (`2024-12-20`, `VV` linear `gamma0`, NOT raw GRD; Otsu `-12.463 dB`, `285.3814 km²`) against Sentinel-2 L2A (`2024-12-27`, `NDWI > 0`, `279.3497 km²`) over Chilika Lagoon (`2048x2048`, `EPSG:32645`, 7-day gap): `IoU=0.9143`, `F1=0.9552`, `Kappa=0.8627`.
+- Phase 1–4 acceptance: **Verified** (`docs/ACCEPTANCE_AUDIT.md`, `docs/evidence/ml_cross_date_eval.json`).
+- Phase 5 acceptance: **Pending CI verification** — `Dockerfile` updated with `libexpat1` and build-time geospatial import check (fixing `ImportError: libexpat.so.1` in `python:3.12-slim`); awaiting GitHub Actions `docker-smoke` verification.
+- Phase 1–4 optical acceptance: Phase 1 (11/11), Phase 2–3 baseline, and Phase 4 same-sensor bi-temporal validation verified (`water_area_t1_km2=278.2099`, `water_area_t2_km2=279.229`, `net_water_change_km2=+1.0191`, `ndvi_mean_delta=-0.051`, `t1_ndwi_vs_scl_iou=0.9904`, `t2_ndwi_vs_scl_iou=0.989`, `temporal_water_agreement_iou=0.9912`)
+- Remaining open scope: Cross-sensor SAR-optical comparison (Phase 4 multi-sensor gate) remains pending real Sentinel-1 GRD SAR acquisition; this same-sensor optical experiment does NOT establish cross-sensor validation
 
 Implementation commit: `d19701eedf6a45f713f82aee1b239a1d3856abd2`
 
