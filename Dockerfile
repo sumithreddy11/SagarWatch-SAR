@@ -2,8 +2,12 @@ FROM python:3.12-slim
 
 WORKDIR /app
 
+RUN apt-get update && apt-get install -y --no-install-recommends libexpat1 \
+    && rm -rf /var/lib/apt/lists/*
+
 COPY requirements.txt .
-RUN pip install --no-cache-dir -r requirements.txt
+RUN pip install --no-cache-dir -r requirements.txt \
+    && python -c "import rasterio, numpy, scipy, skimage, pydantic, yaml, matplotlib; print('geospatial_imports_ok')"
 
 COPY configs/ configs/
 COPY shared/ shared/
