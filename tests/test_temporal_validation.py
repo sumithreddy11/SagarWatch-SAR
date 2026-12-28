@@ -9,6 +9,7 @@ from environmental_analysis.temporal import (
     apply_radiometric_calibration,
     build_common_clear_mask,
     compare_bitemporal_observations,
+    run_reflectance_sensitivity_analysis,
     verify_raster_pair_alignment,
 )
 
@@ -53,6 +54,24 @@ def test_compare_bitemporal_observations_quantifies_gain_and_ndvi_delta():
     assert metrics.water_change.water_gain_pixels == 4
     assert metrics.water_change.water_loss_pixels == 0
     assert metrics.water_change.net_change_km2 == pytest.approx(4 * 100.0 / 1_000_000.0)
+
+
+def test_reflectance_sensitivity_captures_dark_water_sign_flip_and_zero_clip():
+    # Dark water: B03=500, B08=300 -> BOA=(-0.05, -0.07); Land: B03=1400, B08=2500 -> BOA=(0.04, 0.15)
+    b03 = np.array([[500.0, 1400.0], [500.0, 1400.0]])
+    b08 = np.array([[300.0, 2500.0], [300.0, 2500.0]])
+    valid = np.ones((2, 2), dtype=bool)
+    res = run_reflectance_sensitivity_analysis(
+        b03,
+        b08,
+        valid_mask=valid,
+        scale=0.0001,
+        offset=-0.1,
+        transform=(10.0, 0.0, 0.0, 0.0, -10.0, 20.0),
+        crs="EPSG:32645",
+    )
+    assert res.clipped_boa_zero_denom_pixels == 2
+    assert res.unclipped_vs_dn_iou == 0.0  # negative denominator flips water NDWI sign!
 
 
 @pytest.mark.skipif(

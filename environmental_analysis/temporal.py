@@ -238,3 +238,81 @@ def compare_bitemporal_observations(
         water_change=change,
     )
     return metrics, water_t1, water_t2, ndvi_t1, ndvi_t2, common_mask
+
+
+@dataclass(frozen=True)
+class ReflectanceSensitivityResult:
+    """Comparison of DN-based NDWI baseline vs calibrated BOA reflectance modes."""
+
+    dn_water_area_km2: float
+    clipped_boa_water_area_km2: float
+    clipped_boa_valid_pixels: int
+    clipped_boa_zero_denom_pixels: int
+    clipped_vs_dn_iou: float | None
+    unclipped_boa_water_area_km2: float
+    unclipped_vs_dn_iou: float | None
+
+
+def run_reflectance_sensitivity_analysis(
+    b03_dn: np.ndarray,
+    b08_dn: np.ndarray,
+    *,
+    valid_mask: np.ndarray,
+    scale: float = 0.0001,
+    offset: float = -0.1,
+    transform: tuple[float, float, float, float, float, float],
+    crs: str,
+) -> ReflectanceSensitivityResult:
+    """Compare DN-baseline NDWI against clipped and unclipped BOA reflectance NDWI."""
+
+    from evaluation.metrics import evaluate_binary_mask
+
+    _, dn_water = classify_water_optical(
+        b03_dn,
+        b08_dn,
+        index_name="ndwi",
+        threshold=0.0,
+        valid_mask=valid_mask,
+        transform=transform,
+        crs=crs,
+    )
+
+    b03_boa = apply_radiometric_calibration(b03_dn, scale=scale, offset=offset, valid_mask=valid_mask).reflectance
+    b08_boa = apply_radiometric_calibration(b08_dn, scale=scale, offset=offset, valid_mask=valid_mask).reflectance
+
+    b03_clip = np.clip(b03_boa, 0.0, 1.0)
+    b08_clip = np.clip(b08_boa, 0.0, 1.0)
+    _, clip_water = classify_water_optical(
+        b03_clip,
+        b08_clip,
+        index_name="ndwi",
+        threshold=0.0,
+        valid_mask=valid_mask,
+        transform=transform,
+        crs=crs,
+    )
+    clip_vs_dn = evaluate_binary_mask(clip_water.mask, dn_water.mask)
+
+    _, unclip_water = classify_water_optical(
+        b03_boa,
+        b08_boa,
+        index_name="ndwi",
+        threshold=0.0,
+        valid_mask=valid_mask,
+        transform=transform,
+        crs=crs,
+    )
+    unclip_vs_dn = evaluate_binary_mask(unclip_water.mask, dn_water.mask)
+
+    valid_total = int(np.count_nonzero(valid_mask))
+    clip_valid_px = clip_water.water_pixels + clip_water.non_water_pixels
+
+    return ReflectanceSensitivityResult(
+        dn_water_area_km2=dn_water.water_area_km2 or 0.0,
+        clipped_boa_water_area_km2=clip_water.water_area_km2 or 0.0,
+        clipped_boa_valid_pixels=clip_valid_px,
+        clipped_boa_zero_denom_pixels=valid_total - clip_valid_px,
+        clipped_vs_dn_iou=clip_vs_dn.iou,
+        unclipped_boa_water_area_km2=unclip_water.water_area_km2 or 0.0,
+        unclipped_vs_dn_iou=unclip_vs_dn.iou,
+    )

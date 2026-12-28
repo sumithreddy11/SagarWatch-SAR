@@ -10,7 +10,9 @@ Last updated: 2026-12-27
 - Last completed milestones: Step 29 (`dd4a9c0`), Step 30 (`d19701e` + `5d8cad3`), Spec Kit adoption & constitution v1.0.0 (`73d93f2`)
 - Current milestone: Phase 4 real-data multi-temporal optical validation completed (`S2A_45QTB_20240302_0_L2A` -> `S2A_45QTB_20241227_0_L2A`, Chilika Lagoon, Odisha)
 - Current branch: `chore/spec-kit-adoption` (`main` / `origin/main` at `5d8cad3`)
-- Verified regression: **312 passed in 11.66s** (0 failed, 0 skipped; +4 Phase 4 temporal tests)
+- Verified regression: **313 passed in 6.25s** (0 failed, 0 skipped; +1 reflectance sensitivity test)
+- Reflectance sensitivity & SCL distinction verified (`outputs/pipeline/sentinel2-chilika-reflectance-sensitivity_report.md`): documented exact DN vs clipped/unclipped BOA reflectance sensitivity (`scale=0.0001, offset=-0.1`) and distinguished internal Sen2Cor `SCL==6` agreement from independent ground-truth accuracy.
+- Cross-sensor Sentinel-1 GRD blocker: Earth Search STAC `sentinel-1-grd` assets (`s3://sentinel-s1-l1c/...`) are AWS Requester-Pays; cross-sensor SAR-optical validation remains pending user-supplied Sentinel-1 GRD data or credentials.
 - Phase 1–4 optical acceptance: Phase 1 (11/11), Phase 2–3 baseline, and Phase 4 same-sensor bi-temporal validation verified (`water_area_t1_km2=278.2099`, `water_area_t2_km2=279.229`, `net_water_change_km2=+1.0191`, `ndvi_mean_delta=-0.051`, `t1_ndwi_vs_scl_iou=0.9904`, `t2_ndwi_vs_scl_iou=0.989`, `temporal_water_agreement_iou=0.9912`)
 - Remaining open scope: Cross-sensor SAR-optical comparison (Phase 4 multi-sensor gate) remains pending real Sentinel-1 GRD SAR acquisition; this same-sensor optical experiment does NOT establish cross-sensor validation
 
