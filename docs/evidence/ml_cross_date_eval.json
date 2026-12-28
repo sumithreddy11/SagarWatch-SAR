@@ -8,6 +8,18 @@
     "train_pixels": 2513994.0,
     "train_bce_loss": 0.0493600719149277
   },
+  "march_val_partition_vs_scl_pseudo": {
+    "iou": 0.9973,
+    "f1": 0.9987,
+    "confusion_tp_fp_fn_tn": [
+      754722,
+      1413,
+      596,
+      79939
+    ],
+    "evaluated_pixels": 836670,
+    "excluded_pixels": 3357634
+  },
   "test_classical_ndwi_vs_scl_pseudo": {
     "iou": 0.9887,
     "f1": 0.9943,
