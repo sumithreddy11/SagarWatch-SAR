@@ -9,6 +9,7 @@ from environmental_analysis.temporal import (
     apply_radiometric_calibration,
     build_common_clear_mask,
     compare_bitemporal_observations,
+    convert_sentinel2_dn_to_reflectance,
     run_reflectance_sensitivity_analysis,
     verify_raster_pair_alignment,
 )
@@ -57,7 +58,7 @@ def test_compare_bitemporal_observations_quantifies_gain_and_ndvi_delta():
 
 
 def test_reflectance_sensitivity_captures_dark_water_sign_flip_and_zero_clip():
-    # Dark water: B03=500, B08=300 -> BOA=(-0.05, -0.07); Land: B03=1400, B08=2500 -> BOA=(0.04, 0.15)
+    # Offset NOT applied (raw PB 04.00+): B03=500, B08=300 -> BOA=(-0.05, -0.07)
     b03 = np.array([[500.0, 1400.0], [500.0, 1400.0]])
     b08 = np.array([[300.0, 2500.0], [300.0, 2500.0]])
     valid = np.ones((2, 2), dtype=bool)
@@ -67,11 +68,39 @@ def test_reflectance_sensitivity_captures_dark_water_sign_flip_and_zero_clip():
         valid_mask=valid,
         scale=0.0001,
         offset=-0.1,
+        boa_offset_applied=False,
         transform=(10.0, 0.0, 0.0, 0.0, -10.0, 20.0),
         crs="EPSG:32645",
     )
     assert res.clipped_boa_zero_denom_pixels == 2
-    assert res.unclipped_vs_dn_iou == 0.0  # negative denominator flips water NDWI sign!
+    assert res.unclipped_vs_dn_iou == 0.0
+
+
+def test_convert_sentinel2_dn_to_reflectance_metadata_cases():
+    dn = np.array([[0.0, 383.0, 1500.0]])
+    valid = np.array([[True, True, False]])
+
+    # 1. Offset already applied (earthsearch:boa_offset_applied=True) + NoData preserved
+    r_applied = convert_sentinel2_dn_to_reflectance(
+        dn, scale=0.0001, offset=0.0, boa_offset_applied=True, valid_mask=valid
+    )
+    assert np.isnan(r_applied.reflectance[0, 0])  # DN == 0 -> NaN
+    assert np.isnan(r_applied.reflectance[0, 2])  # valid_mask=False -> NaN
+    assert r_applied.reflectance[0, 1] == pytest.approx(0.0383)
+
+    # 2. Offset not applied
+    r_raw = convert_sentinel2_dn_to_reflectance(
+        dn, scale=0.0001, offset=-0.1, boa_offset_applied=False
+    )
+    assert r_raw.reflectance[0, 1] == pytest.approx(-0.0617)
+
+    # 3. Missing metadata
+    with pytest.raises(ValueError, match="Missing radiometric metadata"):
+        convert_sentinel2_dn_to_reflectance(dn, boa_offset_applied=None)
+
+    # 4. Conflicting metadata
+    with pytest.raises(ValueError, match="Conflicting radiometric metadata"):
+        convert_sentinel2_dn_to_reflectance(dn, offset=-0.1, boa_offset_applied=True)
 
 
 @pytest.mark.skipif(

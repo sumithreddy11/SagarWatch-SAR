@@ -25,10 +25,24 @@ def main() -> None:
     common = build_common_clear_mask(scl1, scl2, valid_t1=v1, valid_t2=v2)
 
     s1 = run_reflectance_sensitivity_analysis(
-        b1["B03"], b1["B08"], valid_mask=common, transform=transform, crs=crs
+        b1["B03"],
+        b1["B08"],
+        valid_mask=common,
+        scale=0.0001,
+        offset=0.0,
+        boa_offset_applied=True,
+        transform=transform,
+        crs=crs,
     )
     s2 = run_reflectance_sensitivity_analysis(
-        b2["B03"], b2["B08"], valid_mask=common, transform=transform, crs=crs
+        b2["B03"],
+        b2["B08"],
+        valid_mask=common,
+        scale=0.0001,
+        offset=0.0,
+        boa_offset_applied=True,
+        transform=transform,
+        crs=crs,
     )
 
     store = ResultsStore(out_dir / "results")

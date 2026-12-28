@@ -15,7 +15,7 @@ Last updated: 2026-12-27
   - Backward-compatible SAR + optical `SensorProfile` validation in `shared/config.py` + `configs/environmental_sensor_profiles.yaml` (legacy `configs/sensor_profiles.yaml` and `tests/test_config.py` untouched).
   - Streaming SHA-256 verification module in `shared/integrity.py` closing the syntax-only checksum gap.
   - Version-controlled manifest structure in `data/manifests/` (`README.md`, `rgb_byte_fixture.json` validated via `RasterDatasetMeta` and matching local SHA-256 `d7cbe932...`).
-- Latest verified regression: **313 passed in 6.25s** (`.venv\Scripts\python.exe -m pytest tests -q`, Windows Python 3.12.10, 0 failures).
+- Latest verified regression: **314 passed in 12.43s** (`.venv\Scripts\python.exe -m pytest tests -q`, Windows Python 3.12.10, 0 failures).
 - Phase 4 real-data multi-temporal validation (`environmental_analysis/temporal.py`, `scripts/run_phase4_temporal.py`):
   - Observations: `S2A_45QTB_20240302_0_L2A` (pre-monsoon, 5 bands = `845,767,467` bytes, `0.011526%` cloud) -> `S2A_45QTB_20241227_0_L2A` (post-monsoon, `0.009715%` cloud) over Chilika Lagoon (`2048x2048`, `EPSG:32645`).
   - All 10 SHA-256 checksums, CRS, affine transforms, and radiometric metadata (`scale=0.0001`, `offset=-0.1`) verified. Upstream Copernicus Sentinel Data open-access terms noted vs Earth Search STAC `license='proprietary'` tag.

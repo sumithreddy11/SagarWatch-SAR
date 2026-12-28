@@ -253,17 +253,49 @@ class ReflectanceSensitivityResult:
     unclipped_vs_dn_iou: float | None
 
 
+def convert_sentinel2_dn_to_reflectance(
+    dn: np.ndarray,
+    *,
+    scale: float = 0.0001,
+    offset: float = 0.0,
+    boa_offset_applied: bool | None = None,
+    valid_mask: np.ndarray | None = None,
+) -> RadiometricCalibrationResult:
+    """Metadata-aware Sentinel-2 L2A DN-to-reflectance conversion.
+
+    Prevents duplicate BOA offset application when earthsearch:boa_offset_applied=True.
+    """
+
+    if boa_offset_applied is None:
+        raise ValueError(
+            "Missing radiometric metadata: boa_offset_applied must be explicitly specified"
+        )
+    if boa_offset_applied and offset != 0.0:
+        raise ValueError(
+            f"Conflicting radiometric metadata: boa_offset_applied=True with non-zero offset={offset}"
+        )
+
+    effective_offset = 0.0 if boa_offset_applied else offset
+    return apply_radiometric_calibration(
+        dn,
+        scale=scale,
+        offset=effective_offset,
+        valid_mask=valid_mask,
+    )
+
+
 def run_reflectance_sensitivity_analysis(
     b03_dn: np.ndarray,
     b08_dn: np.ndarray,
     *,
     valid_mask: np.ndarray,
     scale: float = 0.0001,
-    offset: float = -0.1,
+    offset: float = 0.0,
+    boa_offset_applied: bool | None = True,
     transform: tuple[float, float, float, float, float, float],
     crs: str,
 ) -> ReflectanceSensitivityResult:
-    """Compare DN-baseline NDWI against clipped and unclipped BOA reflectance NDWI."""
+    """Compare DN-baseline NDWI against metadata-aware BOA reflectance NDWI."""
 
     from evaluation.metrics import evaluate_binary_mask
 
@@ -277,8 +309,20 @@ def run_reflectance_sensitivity_analysis(
         crs=crs,
     )
 
-    b03_boa = apply_radiometric_calibration(b03_dn, scale=scale, offset=offset, valid_mask=valid_mask).reflectance
-    b08_boa = apply_radiometric_calibration(b08_dn, scale=scale, offset=offset, valid_mask=valid_mask).reflectance
+    b03_boa = convert_sentinel2_dn_to_reflectance(
+        b03_dn,
+        scale=scale,
+        offset=offset,
+        boa_offset_applied=boa_offset_applied,
+        valid_mask=valid_mask,
+    ).reflectance
+    b08_boa = convert_sentinel2_dn_to_reflectance(
+        b08_dn,
+        scale=scale,
+        offset=offset,
+        boa_offset_applied=boa_offset_applied,
+        valid_mask=valid_mask,
+    ).reflectance
 
     b03_clip = np.clip(b03_boa, 0.0, 1.0)
     b08_clip = np.clip(b08_boa, 0.0, 1.0)
