@@ -230,7 +230,7 @@ The Docker image runs the synthetic software demonstration by default. GitHub Ac
 python -m pytest tests -q
 ```
 
-The accepted local regression baseline is **316 passed, 0 failed, 0 skipped**. GitHub Actions also runs the regression suite, builds the Docker image, executes the synthetic pipeline and checks the containerized API.
+With the local satellite datasets, the expected result is **316 passed**. On a fresh clone it is **306 passed, 10 skipped**, because 10 tests need real imagery that is not stored in Git. GitHub Actions also runs the regression suite, builds the Docker image, executes the synthetic pipeline and checks the containerized API.
 
 See [CI workflow](.github/workflows/ci.yml) and the [verified release-baseline run](https://github.com/sumithreddy11/SagarWatch-SAR/actions/runs/52227379649).
 
@@ -246,14 +246,14 @@ api/                       JSON results store, HTTP service and reports
 scripts/                   dataset acquisition and experiment runners
 configs/                   sensor profiles and processing settings
 data/                      manifests and local dataset workspace
-docs/                      specification, acceptance audit and evidence
-specs/                     Spec Kit specifications and tasks
+docs/                      specification, development guide, audit and evidence
 tests/                     automated unit and integration tests
 Dockerfile                 reproducible Linux container
 requirements.txt           Python dependencies
+requirements-lock.txt      exact versions from the original environment
 ```
 
-Configuration is kept in `configs/`. Raw satellite products and generated outputs are kept outside version control. The [release notes](docs/RELEASE_NOTES.md) describe the accepted research prototype.
+See the [development guide](docs/DEVELOPMENT.md) for project principles and workflow, and [project status](docs/PROJECT_STATUS.md) for open work. Configuration is kept in `configs/`. Raw satellite products and generated outputs are kept outside version control. The [release notes](docs/RELEASE_NOTES.md) describe the accepted research prototype.
 
 ## Limits
 
