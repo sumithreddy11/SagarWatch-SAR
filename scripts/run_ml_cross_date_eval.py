@@ -92,10 +92,13 @@ def main() -> None:
         raw_root / t2_id, manifest_root / f"{t2_id}_stac.json"
     )
 
-    # Train on March 2024 spatial train block (60%), validate on March val block (20%)
+    # Train on March 2024 spatial train block (60%), validate on March val block (20%) without tuning on Dec
     split_t1 = build_spatial_block_split(pseudo_t1.shape, train_fraction=0.6, val_fraction=0.2, axis="rows")
     model = LogisticWaterSegmenter(threshold=0.5)
     train_stats = model.fit(f_t1, pseudo_t1, split_t1.train_mask)
+
+    pred_t1_val = model.predict(f_t1, valid_mask=v_t1)
+    val_t1_eval = evaluate_binary_mask(pred_t1_val, pseudo_t1, valid_mask=split_t1.val_mask)
 
     model_path = out_dir / "chilika_s2_march2024_segmenter.json"
     model.export_json(model_path)
@@ -116,6 +119,13 @@ def main() -> None:
         "reference_label_type": "SCL==6_pseudo_label_NOT_ground_truth",
         "reload_prediction_exact_match": reload_exact_match,
         "train_stats": train_stats,
+        "march_val_partition_vs_scl_pseudo": {
+            "iou": round(val_t1_eval.iou or 0.0, 4),
+            "f1": round(val_t1_eval.f1 or 0.0, 4),
+            "confusion_tp_fp_fn_tn": [val_t1_eval.tp, val_t1_eval.fp, val_t1_eval.fn, val_t1_eval.tn],
+            "evaluated_pixels": val_t1_eval.evaluated_pixels,
+            "excluded_pixels": val_t1_eval.excluded_pixels,
+        },
         "test_classical_ndwi_vs_scl_pseudo": {
             "iou": round(ndwi_eval.iou or 0.0, 4),
             "f1": round(ndwi_eval.f1 or 0.0, 4),

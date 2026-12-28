@@ -32,8 +32,7 @@ jobs:
         run: docker run --rm sagarwatch-sar:ci
       - name: Smoke test containerized API endpoints
         run: |
-          docker run -d --name sw-api -p 8000:8000 sagarwatch-sar:ci python -m api.service --host 0.0.0.0 --port 8000
-          sleep 2
-          curl -sf http://127.0.0.1:8000/health
-          curl -sf http://127.0.0.1:8000/api/v1/results
+          docker run -d --name sw-api -p 8000:8000 sagarwatch-sar:ci sh -c "python -m scripts.run_pipeline --mode sar-demo --output-dir /app/outputs/pipeline && python -m api.service --host 0.0.0.0 --port 8000"
+          sleep 4
+          python -c "import json, urllib.request; assert json.loads(urllib.request.urlopen('http://127.0.0.1:8000/health').read())['status']=='ok'; res=json.loads(urllib.request.urlopen('http://127.0.0.1:8000/api/v1/results').read()); assert res['count']>=1; run=json.loads(urllib.request.urlopen('http://127.0.0.1:8000/api/v1/results/sar-software-verification').read()); assert run['run_id']=='sar-software-verification'"
           docker rm -f sw-api

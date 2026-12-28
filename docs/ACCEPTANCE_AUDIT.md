@@ -2,7 +2,7 @@
 
 **Audit Date**: 2026-12-28  
 **Branch**: `chore/spec-kit-adoption`  
-**Regression Baseline**: `315 passed in 14.86s` (`.venv\Scripts\python.exe -m pytest tests -q`, Python 3.12.10, Windows CMD)
+**Regression Baseline**: `316 passed in 23.06s` (`.venv\Scripts\python.exe -m pytest tests -q`, Python 3.12.10, Windows CMD)
 
 ## Phase Gate Summary
 
