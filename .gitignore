@@ -30,12 +30,13 @@ data/manifests/*
 # Credentials
 .env
 .env.*
-!.env.example
 
 # Jupyter
 .ipynb_checkpoints/
 
-# IDE and operating system
+# IDE, local tooling and operating system
+.agents/
+.specify/
 .vscode/
 Thumbs.db
 .DS_Store

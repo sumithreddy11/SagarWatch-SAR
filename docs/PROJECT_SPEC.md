@@ -537,7 +537,7 @@ sagarwatch-sar/
 │   │   └── PROJECT_SPEC_v1.0.md
 │   ├── PROJECT_SPEC.md
 │   ├── PROJECT_STATUS.md
-│   ├── HANDOVER.md
+│   ├── DEVELOPMENT.md
 │   └── DATASET_VALIDATION.md
 ├── .github/
 │   └── workflows/
@@ -636,12 +636,6 @@ Preserve the established Windows CMD development workflow.
 | GDAL | 3.12.2 |
 | NumPy | 2.5.5 |
 | Git branch | main |
-
-Local repository:
-
-```text
-C:\Users\sumit\Projects\sagarwatch-sar
-```
 
 Remote repository:
 
