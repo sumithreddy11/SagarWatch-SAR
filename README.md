@@ -9,7 +9,32 @@ SagarWatch-SAR combines Synthetic Aperture Radar (SAR) and multispectral optical
 
 The real-data experiments use Sentinel-1 RTC and Sentinel-2 L2A imagery over Chilika Lagoon, Odisha, India. The project is intended for civilian environmental research.
 
-**Contents:** [Features](#features) · [Architecture](#architecture) · [How it works](#how-it-works) · [Modules](#modules) · [Results](#results) · [Setup](#setup) · [Run](#run) · [Tests](#tests) · [Project layout](#project-layout) · [Limits](#limits)
+## At a glance
+
+| Area | Verified work |
+| --- | --- |
+| **Problem** | Compare coastal water and vegetation observations from SAR and optical satellite imagery while retaining spatial metadata and valid-pixel masks |
+| **Engineering** | Windowed raster ingestion, dataset checksums and provenance, sensor-specific water mapping, spatially separated model evaluation, JSON API, Docker and CI |
+| **Case study** | Chilika Lagoon: Sentinel-2 observations from March and December 2024; Sentinel-1 RTC observation from December 2024 |
+| **Measured outcome** | Optical water extent changed from 278.2099 to 279.2290 km² (+1.0191 km²) on the study grid; SAR–optical water-mask IoU was 0.9143 for observations seven days apart |
+| **Verification** | 306 passing tests and 10 dataset-dependent skips on a fresh clone; 316 passing tests with the local satellite datasets |
+
+The area change describes these two observations, not a long-term trend. Cross-sensor agreement and model scores use product-derived references; they do not establish independent ground-truth accuracy. See [results](#results) and the [acceptance audit](docs/ACCEPTANCE_AUDIT.md) for methods and limits.
+
+**Try it locally (Python 3.12, Windows CMD):**
+
+```cmd
+git clone https://github.com/sumithreddy11/SagarWatch-SAR.git
+cd SagarWatch-SAR
+py -3.12 -m venv .venv
+.venv\Scripts\activate.bat
+python -m pip install -r requirements.txt
+python -m scripts.run_pipeline --mode sar-demo --output-dir outputs/pipeline
+```
+
+Open `outputs/pipeline/sar-software-verification_report.html`. This quick demo uses deterministic synthetic arrays; the [real-data results](#results) come from separately documented experiments. Linux instructions and the API are in [Setup](#setup) and [Run](#run).
+
+**Jump to:** [Results](#results) · [Architecture](#architecture) · [Modules](#modules) · [Run](#run) · [Tests](#tests) · [Limits](#limits)
 
 ## Features
 
@@ -54,56 +79,12 @@ More in [docs/PROJECT_SPEC.md](docs/PROJECT_SPEC.md) and [docs/ACCEPTANCE_AUDIT.
 
 ## How it works
 
-### 1. From satellite imagery to environmental maps
+1. **Validate and ingest:** Check dataset provenance and SHA-256, then read raster windows with CRS, transforms and NoData masks intact.
+2. **Analyze by sensor:** Use SAR backscatter thresholds for water; convert optical bands to reflectance and calculate NDWI, MNDWI and NDVI for water and vegetation analysis.
+3. **Evaluate and compare:** Align valid observations before calculating water-area change and cross-sensor agreement. Train the logistic water segmenter on spatially separated March partitions, freeze and reload it, then evaluate on the held-out December scene against Sentinel-2 SCL water pseudo-labels.
+4. **Publish results:** Save maps, statistics and HTML/Markdown reports; serve stored results through the local JSON API.
 
-```mermaid
-flowchart TB
-    A["Acquire satellite raster"] --> B{"Metadata and<br/>integrity valid?"}
-    B -- no --> X["Reject invalid input"]
-    B -- yes --> C["Read windows and<br/>preserve NoData"]
-    C --> D{"Sensor modality"}
-    D -- SAR --> S["Normalize backscatter<br/>Otsu or fixed threshold"]
-    D -- Optical --> O["Convert reflectance<br/>NDWI, MNDWI and NDVI"]
-    S --> W["Water mask"]
-    O --> W
-    O --> L["Vegetation and land cover"]
-```
-
-For optical data, NDWI uses the green and near-infrared bands, MNDWI uses green and short-wave infrared, and NDVI uses red and near-infrared. SAR water mapping uses backscatter contrast rather than optical reflectance.
-
-### 2. From training imagery to cross-date evaluation
-
-```mermaid
-flowchart TB
-    A["March 2024<br/>Sentinel-2 imagery"] --> B["Extract optical features"]
-    B --> C["Spatial block split"]
-    C --> T["Train partition"]
-    C --> V["Validation partition"]
-    T --> M["Train logistic<br/>water segmenter"]
-    M --> F["Freeze, export and reload"]
-    F --> V
-    F --> D["Predict December 2024<br/>Sentinel-2 imagery"]
-    D --> E["Compare with SCL water<br/>pseudo-labels"]
-    V --> E
-    E --> R["IoU, F1 and<br/>confusion matrix"]
-```
-
-The December scene is held out from training. The SCL water class is a product-derived reference, not independently collected ground truth.
-
-### 3. From two observations to change statistics
-
-```mermaid
-flowchart TB
-    A["Observation at t1"] --> M1["Water mask at t1"]
-    B["Observation at t2"] --> M2["Water mask at t2"]
-    M1 --> G["Aligned grid and<br/>valid overlap"]
-    M2 --> G
-    G --> C["Water gain, loss<br/>and unchanged area"]
-    C --> S["Area statistics<br/>and change map"]
-    S --> R["Results store"]
-    R --> H["HTML and Markdown reports"]
-    R --> J["JSON API"]
-```
+The December scene is held out from training. SCL water labels are derived from a satellite product and are not independently collected ground truth.
 
 ## Modules
 
